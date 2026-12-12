@@ -671,7 +671,28 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
               fichaMadreId={id}
               initial={perfil?.fichaMadre?.inversionista}
               readOnly={base.estado === 'APROBADA'}
-              onSaved={(respuesta) => setPerfil(respuesta)}
+              onSaved={(respuesta) => {
+                setPerfil(respuesta);
+                const titular = respuesta?.fichaMadre?.inversionista?.titular;
+                setBase((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        estado: (respuesta?.fichaMadre?.estado as FichaMadre['estado']) ?? prev.estado,
+                        cliente: {
+                          ...prev.cliente,
+                          persona: {
+                            ...prev.cliente.persona,
+                            nombres: titular?.nombres?.trim() || prev.cliente.persona.nombres,
+                            apellidos: titular?.apellidos?.trim() || prev.cliente.persona.apellidos,
+                            correo: titular?.correo_electronico?.trim() || prev.cliente.persona.correo,
+                            telefono: titular?.telefono_celular?.trim() || prev.cliente.persona.telefono,
+                          },
+                        },
+                      }
+                    : prev,
+                );
+              }}
             />
           </div>
         )}
