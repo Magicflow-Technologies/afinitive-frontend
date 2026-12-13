@@ -7,6 +7,8 @@ export interface FichaMadreFormValues {
   usar_misma_direccion_correspondencia: boolean;
   tiene_apoderado: boolean;
   titular: {
+    nombres: string;
+    apellidos: string;
     nombres_apellidos: string;
     identificacion_tributaria: string;
     tipo_documento: string;
@@ -151,7 +153,9 @@ const conyugeSchema = z.object({
 });
 
 const titularSchema = z.object({
-  nombres_apellidos: textoReq,
+  nombres: textoReq,
+  apellidos: textoReq,
+  nombres_apellidos: texto.default(''),
   identificacion_tributaria: texto.default(''),
   tipo_documento: textoReq,
   numero_documento: textoReq,
@@ -484,7 +488,8 @@ export const saveInversionistaSchema = baseSchema.superRefine((data, ctx) => {
 export const STEP_TRIGGER_FIELDS: string[][] = [
   // Paso 0: Titular
   [
-    'titular.nombres_apellidos',
+    'titular.nombres',
+    'titular.apellidos',
     'titular.tipo_documento',
     'titular.numero_documento',
     'titular.nacionalidad',
@@ -565,6 +570,8 @@ export function defaultFormValues(): FichaMadreFormValues {
     usar_misma_direccion_correspondencia: true,
     tiene_apoderado: false,
     titular: {
+      nombres: '',
+      apellidos: '',
       nombres_apellidos: '',
       identificacion_tributaria: '',
       tipo_documento: 'DNI',
@@ -674,8 +681,17 @@ export function mergeFetchedIntoDefaults(
 
   const t = fetched.titular;
   if (t) {
-    for (const key of ['nombres_apellidos', 'identificacion_tributaria', 'tipo_documento', 'numero_documento', 'nacionalidad', 'sexo', 'pais_nacimiento', 'departamento_nacimiento', 'fecha_nacimiento', 'pais_residencia', 'grado_instruccion', 'estado_civil', 'correo_electronico', 'telefono_celular', 'pep_institucion_cargo'] as const) {
+    for (const key of ['nombres', 'apellidos', 'nombres_apellidos', 'identificacion_tributaria', 'tipo_documento', 'numero_documento', 'nacionalidad', 'sexo', 'pais_nacimiento', 'departamento_nacimiento', 'fecha_nacimiento', 'pais_residencia', 'grado_instruccion', 'estado_civil', 'correo_electronico', 'telefono_celular', 'pep_institucion_cargo'] as const) {
       if (!isBlank(t[key])) out.titular[key] = String(t[key]);
+    }
+    if (!isBlank(t.nombres_apellidos) && (isBlank(out.titular.nombres) || isBlank(out.titular.apellidos))) {
+      const partes = String(t.nombres_apellidos).trim().split(/\s+/).filter(Boolean);
+      if (isBlank(out.titular.nombres)) {
+        out.titular.nombres = partes.length > 1 ? partes.slice(0, -1).join(' ') : (partes[0] ?? '');
+      }
+      if (isBlank(out.titular.apellidos)) {
+        out.titular.apellidos = partes.length > 1 ? partes.slice(-1).join(' ') : '';
+      }
     }
     if (typeof t.es_inversionista === 'boolean') out.titular.es_inversionista = t.es_inversionista;
     if (typeof t.pep === 'boolean') out.titular.pep = t.pep;
@@ -760,12 +776,19 @@ export function mergeFetchedIntoDefaults(
 
 // Convierte los valores del formulario al payload snake_case del backend.
 export function formValuesToPayload(values: FichaMadreFormValues): SaveInversionistaPayload {
+  const nombres = values.titular.nombres.trim();
+  const apellidos = values.titular.apellidos.trim();
+  const nombres_apellidos = [nombres, apellidos].filter(Boolean).join(' ').trim();
+
   return {
     es_domiciliado: values.es_domiciliado,
     usar_misma_direccion_correspondencia: values.usar_misma_direccion_correspondencia,
     tiene_apoderado: values.tiene_apoderado,
     titular: {
       ...values.titular,
+      nombres,
+      apellidos,
+      nombres_apellidos,
       conyuge: values.titular.conyuge,
     },
     domicilio: values.domicilio,
