@@ -155,11 +155,14 @@ export function FichaMadreWizard({
     const freshPayload = formValuesToPayload(form.getValues());
     api.guardarInversionista(fichaMadreId, freshPayload)
       .then((res) => {
+        initialRef.current = JSON.stringify(res?.fichaMadre?.inversionista ?? {});
         setSavedAt(new Date());
         updateProgress();
         onSaved?.(res);
       })
-      .catch(() => {});
+      .catch((err) => {
+        setErrorMsg(err instanceof Error ? err.message : 'No se pudo guardar el avance');
+      });
 
     // Último paso: enviar todo el JSON acumulado de una sola vez al backend
     if (step === STEPS.length - 1) {

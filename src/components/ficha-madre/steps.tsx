@@ -39,7 +39,8 @@ export function PasoTitular() {
   return (
     <div className="flex flex-col gap-4">
       <SectionCard title="Datos del titular" description="Información personal del inversionista.">
-        <FieldText name="titular.nombres_apellidos" label="Nombres y apellidos" required className="sm:col-span-2" placeholder="Ej: Juan Carlos Pérez Gómez" />
+        <FieldText name="titular.nombres" label="Nombres" required placeholder="Ej: Juan Carlos" />
+        <FieldText name="titular.apellidos" label="Apellidos" required placeholder="Ej: Pérez Gómez" />
         <FieldSelect name="titular.tipo_documento" label="Tipo de documento" required options={TIPOS_DOCUMENTO} />
         <FieldText name="titular.numero_documento" label="Número de documento" required placeholder="Ej: 12345678" />
         <FieldText name="titular.identificacion_tributaria" label="Identificación Tributaria / RUC (opcional)" placeholder="Ej: 10123456789 o N° de RUC" />

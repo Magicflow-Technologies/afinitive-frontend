@@ -12,6 +12,8 @@ export interface ConyugeData {
 }
 
 export interface TitularData {
+  nombres?: string;
+  apellidos?: string;
   nombres_apellidos?: string;
   identificacion_tributaria?: string;
   tipo_documento?: string;
@@ -279,7 +281,7 @@ export function calcularCompletitud(payload: SaveInversionistaPayload): {
 
   // 1. Titular
   const titularFields: (keyof TitularData)[] = [
-    'nombres_apellidos', 'tipo_documento', 'numero_documento', 'nacionalidad',
+    'nombres', 'apellidos', 'tipo_documento', 'numero_documento', 'nacionalidad',
     'sexo', 'pais_nacimiento', 'fecha_nacimiento', 'pais_residencia',
     'grado_instruccion', 'estado_civil', 'correo_electronico', 'telefono_celular',
   ];
@@ -398,7 +400,7 @@ export function isProfileComplete(payload: SaveInversionistaPayload | null | und
   if (!payload?.titular) return false;
   const t = payload.titular;
   return Boolean(
-    t.nombres_apellidos &&
+    ((t.nombres && t.apellidos) || t.nombres_apellidos) &&
       t.numero_documento &&
       payload.domicilio?.direccion_completa &&
       payload.informacion_laboral?.ocupacion,
