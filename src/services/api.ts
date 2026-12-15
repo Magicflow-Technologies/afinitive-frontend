@@ -152,6 +152,113 @@ export interface InversionPortalItem {
   createdAt: string;
 }
 
+export interface DashboardVencimientoBucket {
+  count: number;
+  personas: number;
+  montoUSD: number;
+  montoPEN: number;
+}
+
+export type TramoVencimiento =
+  | 'VENCIDA'
+  | 'PROX_30'
+  | 'PROX_60'
+  | 'PROX_90'
+  | 'VIGENTE'
+  | 'SIN_FECHA';
+
+export interface DashboardVencimientoItem {
+  id: string;
+  fichaMadreId: string;
+  codigoExpediente: string;
+  inversionistaNombre: string;
+  documento: string;
+  fideicomisoNombre: string;
+  moneda: string;
+  monto: number;
+  vencimientoRaw: string;
+  fechaVencimientoIso: string | null;
+  diasRestantes: number | null;
+  tramo: TramoVencimiento;
+  estado: string;
+}
+
+export interface DashboardResumen {
+  expedientes: {
+    total: number;
+    pendientes: number;
+    enRevision: number;
+    aprobadas: number;
+    completadas: number;
+    rechazadas: number;
+  };
+  cartera: {
+    totalInvertidoUSD: number;
+    totalInvertidoPEN: number;
+    totalInversiones: number;
+    inversionistasActivos: number;
+    sinCronograma: number;
+    distribucionFideicomisos: Array<{
+      fideicomisoId: string;
+      nombre: string;
+      inversionesCount: number;
+      inversionistasCount: number;
+      montoUSD: number;
+      montoPEN: number;
+      porcentajeUSD: number;
+      porcentajePEN: number;
+    }>;
+    monedas: {
+      usd: {
+        monto: number;
+        inversiones: number;
+        inversionistas: number;
+        porcentaje: number;
+      };
+      pen: {
+        monto: number;
+        inversiones: number;
+        inversionistas: number;
+        porcentaje: number;
+      };
+    };
+    topInversionistas: Array<{
+      fichaMadreId: string;
+      codigoExpediente: string;
+      nombre: string;
+      documento: string;
+      fideicomisosCount: number;
+      fideicomisos: string[];
+      inversionesCount: number;
+      montoUSD: number;
+      montoPEN: number;
+      montoEquivalenteUSD: number;
+    }>;
+  };
+  ampliaciones: {
+    total: number;
+    pendientes: number;
+    firmadas: number;
+    montoAmpliadoUSD: number;
+    montoAmpliadoPEN: number;
+    delMesCount: number;
+    delMesUSD: number;
+    delMesPEN: number;
+  };
+  vencimientos: {
+    personasUrgentes: number;
+    resumen: {
+      vencidas: DashboardVencimientoBucket;
+      proximos30: DashboardVencimientoBucket;
+      proximos60: DashboardVencimientoBucket;
+      proximos90: DashboardVencimientoBucket;
+      vigentes: DashboardVencimientoBucket;
+      sinFecha: DashboardVencimientoBucket;
+    };
+    items: DashboardVencimientoItem[];
+  };
+}
+
 export interface PortalInversionistaData {
   cliente: {
     id: string;
@@ -877,6 +984,10 @@ export const api = {
       throw new Error(errorData.message || `Error al descargar pack consolidado: ${response.status}`);
     }
     return response.blob();
+  },
+
+  obtenerDashboardResumen: (): Promise<DashboardResumen> => {
+    return fetchAPI<DashboardResumen>('/fideicomisos/dashboard/resumen');
   },
 
   obtenerPortalInversionista: (clienteId: string): Promise<PortalInversionistaData> => {
