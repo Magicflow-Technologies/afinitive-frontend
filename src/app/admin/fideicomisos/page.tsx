@@ -255,7 +255,7 @@ export default function FideicomisosAdminPage() {
           <span className="block text-[#8d9aae] text-[10px] font-mono font-bold uppercase">
             Emisores Fiduciarios
           </span>
-          <span className="text-2xl font-extrabold text-[#17233a] mt-1 block">
+          <span className="text-lg sm:text-2xl font-extrabold text-[#17233a] mt-1 block">
             Grupo Coril / Corfid
           </span>
           <span className="text-[11px] text-[#8d9aae] mt-0.5 block">
@@ -407,19 +407,19 @@ export default function FideicomisosAdminPage() {
 
       {/* 5. MODAL CREAR / EDITAR FIDEICOMISO */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-[80] bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-2xl max-h-[92vh] bg-white rounded-3xl border border-[#e7ebf1] shadow-2xl flex flex-col overflow-hidden font-sans">
+        <div className="fixed inset-0 z-[80] bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+          <div className="w-full max-w-2xl max-h-[92vh] bg-white rounded-2xl sm:rounded-3xl border border-[#e7ebf1] shadow-2xl flex flex-col overflow-hidden font-sans">
             {/* Header Modal */}
-            <div className="px-6 py-4 border-b border-[#e7ebf1] flex items-center justify-between bg-[#f7f8fb]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#caa344]/15 border border-[#caa344]/30 flex items-center justify-center text-[#caa344] font-black">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#e7ebf1] flex items-center justify-between gap-3 bg-[#f7f8fb]">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#caa344]/15 border border-[#caa344]/30 flex items-center justify-center text-[#caa344] font-black shrink-0">
                   🏛️
                 </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#10233f]">
+                <div className="min-w-0">
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#10233f] truncate">
                     {editingFid ? 'Editar Fideicomiso Oficial' : 'Registrar Nuevo Fideicomiso'}
                   </h3>
-                  <p className="text-xs text-[#8d9aae]">
+                  <p className="text-[11px] sm:text-xs text-[#8d9aae] line-clamp-2">
                     Al guardarlo, quedará disponible en el selector de &quot;Fideicomiso de Destino&quot; para operadores y analistas.
                   </p>
                 </div>
@@ -427,14 +427,14 @@ export default function FideicomisosAdminPage() {
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#8d9aae] hover:text-[#17233a] flex items-center justify-center transition-all cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#8d9aae] hover:text-[#17233a] flex items-center justify-center transition-all cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
             {/* Formulario */}
-            <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1 text-xs">
+            <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 overflow-y-auto flex-1 text-xs">
               {modalError && (
                 <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-semibold">
                   {modalError}
@@ -724,7 +724,7 @@ export default function FideicomisosAdminPage() {
             </form>
 
             {/* Footer Modal */}
-            <div className="px-6 py-4 border-t border-[#e7ebf1] flex items-center justify-end gap-3 bg-[#f7f8fb]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#e7ebf1] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 bg-[#f7f8fb]">
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}

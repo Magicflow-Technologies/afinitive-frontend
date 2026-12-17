@@ -358,11 +358,11 @@ export function ModalImportacionMasiva({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="w-full max-w-4xl bg-white border border-[#e7ebf1] rounded-3xl overflow-hidden shadow-2xl flex flex-col my-6 max-h-[92vh]">
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+      <div className="w-full max-w-4xl bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col my-4 sm:my-6 max-h-[92vh]">
         
         {/* CABECERA DEL MODAL */}
-        <div className="px-6 py-4 border-b border-[#e7ebf1] flex items-center justify-between bg-[#f7f8fb] shrink-0">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#e7ebf1] flex items-center justify-between gap-2 bg-[#f7f8fb] shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-2xl bg-[#caa344]/10 border border-[#caa344]/20 flex items-center justify-center text-[#caa344]">
               {paso === 'excel' ? (

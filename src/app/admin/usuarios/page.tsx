@@ -293,8 +293,8 @@ export default function UsuariosSistemaPage() {
       {/* 1. Header con botón nuevo usuario */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#10233f] tracking-tight flex items-center gap-3">
-            <Users className="w-8 h-8 text-[#caa344]" />
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#10233f] tracking-tight flex items-center gap-3">
+            <Users className="w-7 h-7 sm:w-8 sm:h-8 text-[#caa344] shrink-0" />
             Usuarios del Sistema
           </h1>
           <p className="text-sm text-[#8d9aae] mt-1">
@@ -302,7 +302,7 @@ export default function UsuariosSistemaPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             onClick={loadData}
             disabled={loading}
@@ -392,9 +392,124 @@ export default function UsuariosSistemaPage() {
         </div>
       </div>
 
-      {/* 4. Tabla de Usuarios del Sistema */}
+      {/* 4. Tabla / Tarjetas de Usuarios del Sistema */}
       <div className="bg-white border border-[#e7ebf1] rounded-2xl overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+        {/* Vista Tarjetas Móvil */}
+        <div className="divide-y divide-[#e7ebf1] md:hidden">
+          {loading ? (
+            <div className="py-12 text-center text-xs text-[#8d9aae]">
+              <div className="flex flex-col items-center justify-center gap-2">
+                <RefreshCw className="w-6 h-6 animate-spin text-[#caa344]" />
+                <span>Cargando usuarios del sistema...</span>
+              </div>
+            </div>
+          ) : filteredUsuarios.length === 0 ? (
+            <div className="py-12 text-center text-xs text-[#8d9aae]">
+              No se encontraron usuarios con los filtros especificados.
+            </div>
+          ) : (
+            filteredUsuarios.map((u) => {
+              const isActionBusy = actionLoading === u.id;
+              const cargo = u.persona.empleado?.cargo || 'Colaborador';
+              const area = u.persona.empleado?.area;
+
+              return (
+                <div key={u.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#10233f] text-sm truncate">
+                        {u.persona.nombres} {u.persona.apellidos}
+                      </div>
+                      <div className="text-[#8d9aae] text-xs flex items-center gap-1.5 mt-0.5 flex-wrap">
+                        <Briefcase className="w-3 h-3 text-[#8d9aae] shrink-0" />
+                        <span>{cargo}</span>
+                        {area && <span className="font-mono">({area})</span>}
+                      </div>
+                    </div>
+                    <span className="font-mono font-bold text-xs text-[#caa344] bg-[#caa344]/10 border border-[#caa344]/25 px-2 py-0.5 rounded-md shrink-0">
+                      @{u.username}
+                    </span>
+                  </div>
+
+                  <div className="text-xs space-y-0.5">
+                    <div className="font-mono text-[#17233a] truncate">{u.persona.correo}</div>
+                    <div className="text-[#8d9aae] text-[11px] font-mono">
+                      {u.persona.tipoDocumento}: {u.persona.numeroDocumento}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    <select
+                      value={u.rolId}
+                      onChange={(e) => handleChangeRol(u.id, e.target.value)}
+                      disabled={isActionBusy}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider border focus:outline-none cursor-pointer ${getRolBadgeColor(
+                        u.rol?.nombre || '',
+                      )} bg-white`}
+                    >
+                      {roles.map((r) => (
+                        <option key={r.id} value={r.id} className="bg-white text-[#10233f]">
+                          {r.nombre.toUpperCase()}
+                        </option>
+                      ))}
+                    </select>
+
+                    <button
+                      onClick={() => handleToggle2FA(u.id)}
+                      disabled={isActionBusy}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+                        u.requiere2FA
+                          ? 'bg-blue-50 border-blue-200 text-blue-700'
+                          : 'bg-[#f7f8fb] border-[#e7ebf1] text-[#8d9aae]'
+                      }`}
+                    >
+                      <ShieldCheck className={`w-3.5 h-3.5 ${u.requiere2FA ? 'text-blue-600' : 'text-[#8d9aae]'}`} />
+                      <span>2FA: {u.requiere2FA ? 'Activo' : 'Inactivo'}</span>
+                    </button>
+
+                    <button
+                      onClick={() => handleToggleActivo(u.id)}
+                      disabled={isActionBusy}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+                        u.activo
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-red-50 border-red-200 text-red-700'
+                      }`}
+                    >
+                      <span className={`w-1.5 h-1.5 rounded-full ${u.activo ? 'bg-emerald-500' : 'bg-red-500'}`} />
+                      <span>{u.activo ? 'Habilitado' : 'Suspendido'}</span>
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#e7ebf1]/70">
+                    <span className="text-[11px] text-[#8d9aae] font-mono">
+                      Último:{' '}
+                      {u.ultimoAcceso
+                        ? new Date(u.ultimoAcceso).toLocaleDateString('es-PE', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : 'Nunca'}
+                    </span>
+
+                    <button
+                      onClick={() => handleOpenResetModal(u)}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs shrink-0"
+                    >
+                      <KeyRound className="w-3.5 h-3.5 text-[#caa344]" />
+                      <span>Reset Clave</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Vista Tabla Escritorio */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#f7f8fb] text-[#8d9aae] uppercase tracking-wider font-semibold border-b border-[#e7ebf1]">
               <tr>
@@ -544,8 +659,8 @@ export default function UsuariosSistemaPage() {
       {/* 5. MODAL: CREAR USUARIO DEL SISTEMA                                        */}
       {/* ========================================================================= */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-xl bg-white border border-[#e7ebf1] rounded-2xl p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-xl bg-white border border-[#e7ebf1] rounded-2xl p-4 sm:p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
             {/* Header */}
             <div className="flex items-center justify-between border-b border-[#e7ebf1] pb-4">
               <div className="flex items-center gap-3">
@@ -804,8 +919,8 @@ export default function UsuariosSistemaPage() {
       {/* 6. MODAL: RESTABLECER CONTRASEÑA                                          */}
       {/* ========================================================================= */}
       {showResetModal && selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white border border-[#e7ebf1] rounded-2xl p-6 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-white border border-[#e7ebf1] rounded-2xl p-4 sm:p-6 shadow-2xl space-y-6">
             <div className="flex items-center justify-between border-b border-[#e7ebf1] pb-4">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-[#caa344]/10 border border-[#caa344]/20 flex items-center justify-center text-[#caa344]">

@@ -31,7 +31,7 @@ export default function PortfolioTable() {
 
   return (
     <div className="w-full">
-      <div className="flex justify-between items-end mb-10">
+      <div className="flex flex-wrap justify-between items-end gap-2 mb-6 sm:mb-10">
         <h3 className="text-xs font-bold text-black uppercase tracking-widest">
           Estructuras Fiduciarias
         </h3>
@@ -40,7 +40,104 @@ export default function PortfolioTable() {
         </span>
       </div>
 
-      <div className="w-full overflow-x-auto">
+      {/* Vista Tarjetas Móvil */}
+      <div className="space-y-4 md:hidden">
+        {inversiones.length > 0 ? (
+          inversiones.map((inv) => {
+            const montoNum = Number(inv.monto) || 0;
+            const formattedMonto = montoNum.toLocaleString('en-US', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            });
+            const monedaStr = (inv.moneda || 'USD').toUpperCase();
+            const isPen = monedaStr === 'PEN';
+
+            return (
+              <div key={inv.id} className="p-4 rounded-xl bg-white border border-gray-100 shadow-xs space-y-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2">
+                      <p className="font-semibold text-black text-sm truncate">
+                        Fideicomiso {inv.fideicomisoNombre}
+                      </p>
+                      {inv.enlaceCronograma && (
+                        <a
+                          href={inv.enlaceCronograma}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Abrir Cronograma Oficial"
+                          className="text-gray-400 hover:text-[#C9A84C] transition-colors shrink-0"
+                        >
+                          <ExternalLink size={13} />
+                        </a>
+                      )}
+                    </div>
+                    <p className="text-xs text-gray-400 mt-0.5 line-clamp-2">
+                      {inv.patrimonioNombreLargo || 'Bono Titulizado Inmobiliario'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-gray-100 text-xs">
+                  <div>
+                    <span className="text-[10px] text-gray-400 uppercase tracking-wider block">Gestor</span>
+                    <span className="text-gray-600 font-medium">{inv.emisorFiduciario || 'Coril / Corfid'}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-gray-400 uppercase tracking-wider block">Tasa Anual</span>
+                    <span className="text-black font-semibold">{inv.tasaInteres || '10.00%'}</span>
+                  </div>
+                  <div>
+                    <span className="text-[10px] text-gray-400 uppercase tracking-wider block">Vencimiento</span>
+                    <span className="text-gray-600">{inv.vencimiento || '28/01/2027'}</span>
+                  </div>
+                  <div className="text-right">
+                    <span className="text-[10px] text-gray-400 uppercase tracking-wider block">Capital</span>
+                    <span className="font-semibold text-black text-sm">
+                      <span className={`text-[10px] mr-1 ${isPen ? 'text-[#C9A84C]' : 'text-gray-400'}`}>{monedaStr}</span>
+                      {formattedMonto}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })
+        ) : (
+          <div className="p-4 rounded-xl bg-white border border-gray-100 text-xs text-gray-400 text-center">
+            Sin vehículos activos asignados.
+          </div>
+        )}
+
+        {/* Total Móvil */}
+        <div className="pt-4 border-t-2 border-black flex items-center justify-between gap-2">
+          <span className="text-[11px] font-bold text-black uppercase tracking-widest">
+            Exposición Total
+          </span>
+          <div className="text-right">
+            {inversiones.length > 0 ? (
+              <>
+                {totalInvestedUSD > 0 && (
+                  <div className="text-lg font-light text-black">
+                    <span className="text-xs text-gray-400 mr-1">USD</span>
+                    {formattedTotalUSD}
+                  </div>
+                )}
+                {totalInvestedPEN > 0 && (
+                  <div className="text-base font-light text-gray-800">
+                    <span className="text-[11px] text-[#C9A84C] font-semibold mr-1">PEN</span>
+                    {formattedTotalPEN}
+                  </div>
+                )}
+              </>
+            ) : (
+              <span className="text-lg font-light text-black">$ 220,000.00</span>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Vista Tabla Escritorio */}
+      <div className="hidden md:block w-full overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="border-b-2 border-black">

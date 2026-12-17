@@ -147,7 +147,7 @@ export default function ExpedientesList() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             onClick={() => setShowImportInversionesModal(true)}
             className="inline-flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] hover:text-[#caa344] font-semibold text-sm transition-all shadow-xs cursor-pointer"
@@ -228,72 +228,130 @@ export default function ExpedientesList() {
             <p className="text-sm">No se encontraron expedientes con los criterios de búsqueda.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
-              <thead>
-                <tr className="border-b border-[#e7ebf1] bg-[#f7f8fb] text-xs font-semibold text-[#8d9aae] uppercase tracking-wider">
-                  <th className="px-6 py-4">Código</th>
-                  <th className="px-6 py-4">Cliente</th>
-                  <th className="px-6 py-4">Identificación</th>
-                  <th className="px-6 py-4">Asesor Asignado</th>
-                  <th className="px-6 py-4">Estado</th>
-                  <th className="px-6 py-4">F. Registro</th>
-                  <th className="px-6 py-4 text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#e7ebf1] text-sm">
-                {filteredFichas.map((ficha) => (
-                  <tr key={ficha.id} className="hover:bg-[#f7f8fb]/60 transition-colors">
-                    <td className="px-6 py-4 font-mono text-xs font-bold text-[#caa344]">
-                      {ficha.codigo}
-                    </td>
-                    <td className="px-6 py-4 font-semibold text-[#10233f]">
-                      {ficha.cliente.persona.nombres} {ficha.cliente.persona.apellidos}
-                    </td>
-                    <td className="px-6 py-4 text-[#8d9aae]">
-                      <span className="text-xs font-mono uppercase bg-[#f7f8fb] border border-[#e7ebf1] px-1.5 py-0.5 rounded text-[#17233a] mr-2">
-                        {ficha.cliente.persona.tipoDocumento}
+          <>
+            {/* Vista Tarjetas Móvil */}
+            <div className="divide-y divide-[#e7ebf1] md:hidden">
+              {filteredFichas.map((ficha) => (
+                <div key={ficha.id} className="p-4 space-y-3 hover:bg-[#f7f8fb]/60 transition-colors">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-mono text-xs font-bold text-[#caa344] block">
+                        {ficha.codigo}
                       </span>
-                      {ficha.cliente.persona.numeroDocumento}
-                    </td>
-                    <td className="px-6 py-4 text-[#17233a]">
-                      {ficha.empleado.persona.nombres} {ficha.empleado.persona.apellidos}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusBadge(ficha.estado)}`}>
-                        {ficha.estado}
+                      <h3 className="font-bold text-sm text-[#10233f] truncate mt-0.5">
+                        {ficha.cliente.persona.nombres} {ficha.cliente.persona.apellidos}
+                      </h3>
+                    </div>
+                    <span className={`inline-flex px-2.5 py-1 rounded-full text-[11px] font-semibold border shrink-0 ${getStatusBadge(ficha.estado)}`}>
+                      {ficha.estado}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs text-[#8d9aae]">
+                    <div>
+                      <span className="block text-[10px] uppercase">Documento</span>
+                      <span className="font-medium text-[#17233a]">
+                        {ficha.cliente.persona.tipoDocumento} {ficha.cliente.persona.numeroDocumento}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 text-xs text-[#8d9aae]">
+                    </div>
+                    <div>
+                      <span className="block text-[10px] uppercase">Asesor</span>
+                      <span className="font-medium text-[#17233a] truncate block">
+                        {ficha.empleado.persona.nombres} {ficha.empleado.persona.apellidos}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between pt-2 border-t border-[#e7ebf1]/70">
+                    <span className="text-[11px] text-[#8d9aae]">
                       {new Date(ficha.createdAt).toLocaleDateString('es-PE', {
                         day: '2-digit',
                         month: 'short',
                         year: 'numeric',
                       })}
-                    </td>
-                    <td className="px-6 py-4 text-right">
-                      <Link
-                        href={`/admin/expedientes/${ficha.id}`}
-                        className="inline-flex items-center gap-1 py-1.5 px-3 bg-white border border-[#e7ebf1] hover:border-[#caa344] hover:text-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all shadow-xs"
-                      >
-                        Ver Expediente
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
-                        </svg>
-                      </Link>
-                    </td>
+                    </span>
+                    <Link
+                      href={`/admin/expedientes/${ficha.id}`}
+                      className="inline-flex items-center gap-1 py-1.5 px-3 bg-white border border-[#e7ebf1] hover:border-[#caa344] hover:text-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all shadow-xs"
+                    >
+                      Ver Expediente
+                      <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
+                      </svg>
+                    </Link>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Vista Tabla Escritorio */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                <thead>
+                  <tr className="border-b border-[#e7ebf1] bg-[#f7f8fb] text-xs font-semibold text-[#8d9aae] uppercase tracking-wider">
+                    <th className="px-6 py-4">Código</th>
+                    <th className="px-6 py-4">Cliente</th>
+                    <th className="px-6 py-4">Identificación</th>
+                    <th className="px-6 py-4">Asesor Asignado</th>
+                    <th className="px-6 py-4">Estado</th>
+                    <th className="px-6 py-4">F. Registro</th>
+                    <th className="px-6 py-4 text-right">Acción</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-[#e7ebf1] text-sm">
+                  {filteredFichas.map((ficha) => (
+                    <tr key={ficha.id} className="hover:bg-[#f7f8fb]/60 transition-colors">
+                      <td className="px-6 py-4 font-mono text-xs font-bold text-[#caa344]">
+                        {ficha.codigo}
+                      </td>
+                      <td className="px-6 py-4 font-semibold text-[#10233f]">
+                        {ficha.cliente.persona.nombres} {ficha.cliente.persona.apellidos}
+                      </td>
+                      <td className="px-6 py-4 text-[#8d9aae]">
+                        <span className="text-xs font-mono uppercase bg-[#f7f8fb] border border-[#e7ebf1] px-1.5 py-0.5 rounded text-[#17233a] mr-2">
+                          {ficha.cliente.persona.tipoDocumento}
+                        </span>
+                        {ficha.cliente.persona.numeroDocumento}
+                      </td>
+                      <td className="px-6 py-4 text-[#17233a]">
+                        {ficha.empleado.persona.nombres} {ficha.empleado.persona.apellidos}
+                      </td>
+                      <td className="px-6 py-4">
+                        <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold border ${getStatusBadge(ficha.estado)}`}>
+                          {ficha.estado}
+                        </span>
+                      </td>
+                      <td className="px-6 py-4 text-xs text-[#8d9aae]">
+                        {new Date(ficha.createdAt).toLocaleDateString('es-PE', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </td>
+                      <td className="px-6 py-4 text-right">
+                        <Link
+                          href={`/admin/expedientes/${ficha.id}`}
+                          className="inline-flex items-center gap-1 py-1.5 px-3 bg-white border border-[#e7ebf1] hover:border-[#caa344] hover:text-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all shadow-xs"
+                        >
+                          Ver Expediente
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7"></path>
+                          </svg>
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </div>
 
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl bg-white border border-[#e7ebf1] rounded-3xl shadow-2xl overflow-hidden">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-[#e7ebf1] bg-[#f7f8fb]">
+        <div className="fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+          <div className="w-full max-w-3xl max-h-[92vh] bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between px-4 sm:px-6 py-4 border-b border-[#e7ebf1] bg-[#f7f8fb] shrink-0">
               <div>
                 <h2 className="text-lg font-bold text-[#10233f]">Crear ficha inicial</h2>
                 <p className="text-xs text-[#8d9aae] mt-1">
@@ -310,7 +368,7 @@ export default function ExpedientesList() {
               </button>
             </div>
 
-            <form onSubmit={handleCreateFicha} className="p-6 space-y-5 bg-white">
+            <form onSubmit={handleCreateFicha} className="p-4 sm:p-6 space-y-5 bg-white overflow-y-auto flex-1">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-[#8d9aae] uppercase tracking-wide mb-2">Tipo de documento</label>

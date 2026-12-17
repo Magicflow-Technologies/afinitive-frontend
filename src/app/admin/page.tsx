@@ -184,7 +184,7 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => loadDashboard(true)}
@@ -301,7 +301,7 @@ export default function AdminDashboard() {
       {/* FILA 2: FIDEICOMISOS (INVERSORES + CAPITAL USD/PEN) + DONUT DE MONEDA */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* IZQUIERDA (7/12): FIDEICOMISOS UNIFICADOS (MIEMBROS + USD + PEN) */}
-        <div className="xl:col-span-7 bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+        <div className="xl:col-span-7 bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between">
           <div>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#e7ebf1]">
               <div className="flex items-center gap-2.5">
@@ -332,61 +332,107 @@ export default function AdminDashboard() {
                 No hay fideicomisos activos registrados todavía.
               </div>
             ) : (
-              <div className="mt-4 overflow-x-auto">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="text-[11px] uppercase tracking-wider text-[#8d9aae] border-b border-[#e7ebf1]">
-                      <th className="py-3 pr-4 font-semibold">Fideicomiso</th>
-                      <th className="py-3 px-3 font-semibold text-center">Inversores</th>
-                      <th className="py-3 px-3 font-semibold text-right">Dólares (USD)</th>
-                      <th className="py-3 pl-3 font-semibold text-right">Soles (PEN)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#e7ebf1]">
-                    {cartera.distribucionFideicomisos.map((fid) => {
-                      const barPct = Math.round((fid.inversionistasCount / maxInversoresFid) * 100);
-                      return (
-                        <tr key={fid.fideicomisoId} className="hover:bg-[#f7f8fb]/60 transition-colors">
-                          <td className="py-3.5 pr-4 min-w-[180px]">
-                            <div className="font-bold text-[#10233f] text-sm">{fid.nombre}</div>
-                            <div className="mt-1.5 flex items-center gap-2">
-                              <div className="h-1.5 w-28 rounded-full bg-[#f7f8fb] border border-[#e7ebf1] overflow-hidden">
-                                <div
-                                  className="h-full rounded-full bg-[#10233f]"
-                                  style={{ width: `${fid.inversionistasCount > 0 ? Math.max(10, barPct) : 0}%` }}
-                                />
-                              </div>
-                              <span className="text-[10px] text-[#8d9aae]">
-                                {fid.inversionesCount} {fid.inversionesCount === 1 ? 'operación' : 'operaciones'}
-                              </span>
-                            </div>
-                          </td>
-                          <td className="py-3.5 px-3 text-center">
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f7f8fb] border border-[#e7ebf1] text-[#10233f] font-extrabold tabular-nums">
-                              <Users className="w-3 h-3 text-[#caa344]" />
-                              {fid.inversionistasCount}
+              <>
+                {/* Vista Tarjetas Móvil */}
+                <div className="mt-4 space-y-3 md:hidden">
+                  {cartera.distribucionFideicomisos.map((fid) => {
+                    const barPct = Math.round((fid.inversionistasCount / maxInversoresFid) * 100);
+                    return (
+                      <div key={fid.fideicomisoId} className="p-3.5 rounded-2xl bg-[#f7f8fb] border border-[#e7ebf1] space-y-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#10233f] text-sm truncate">{fid.nombre}</div>
+                            <span className="text-[11px] text-[#8d9aae]">
+                              {fid.inversionesCount} {fid.inversionesCount === 1 ? 'operación' : 'operaciones'}
                             </span>
-                          </td>
-                          <td className="py-3.5 px-3 text-right font-mono font-bold text-[#10233f] tabular-nums whitespace-nowrap">
-                            {fid.montoUSD > 0 ? (
-                              formatMoney(fid.montoUSD, 'USD')
-                            ) : (
-                              <span className="text-[#8d9aae] font-normal">—</span>
-                            )}
-                          </td>
-                          <td className="py-3.5 pl-3 text-right font-mono font-bold text-[#caa344] tabular-nums whitespace-nowrap">
-                            {fid.montoPEN > 0 ? (
-                              formatMoney(fid.montoPEN, 'PEN')
-                            ) : (
-                              <span className="text-[#8d9aae] font-normal">—</span>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                          </div>
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#e7ebf1] text-[#10233f] text-xs font-extrabold tabular-nums shrink-0">
+                            <Users className="w-3 h-3 text-[#caa344]" />
+                            {fid.inversionistasCount}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-white border border-[#e7ebf1] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#10233f]"
+                            style={{ width: `${fid.inversionistasCount > 0 ? Math.max(10, barPct) : 0}%` }}
+                          />
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-mono">
+                          <div className="bg-white rounded-xl px-2.5 py-1.5 border border-[#e7ebf1]">
+                            <span className="block text-[9px] text-[#8d9aae] uppercase font-sans">Dólares (USD)</span>
+                            <span className="font-bold text-[#10233f]">
+                              {fid.montoUSD > 0 ? formatMoney(fid.montoUSD, 'USD') : '—'}
+                            </span>
+                          </div>
+                          <div className="bg-white rounded-xl px-2.5 py-1.5 border border-[#e7ebf1]">
+                            <span className="block text-[9px] text-[#8d9aae] uppercase font-sans">Soles (PEN)</span>
+                            <span className="font-bold text-[#caa344]">
+                              {fid.montoPEN > 0 ? formatMoney(fid.montoPEN, 'PEN') : '—'}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Vista Tabla Escritorio */}
+                <div className="hidden md:block mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="text-[11px] uppercase tracking-wider text-[#8d9aae] border-b border-[#e7ebf1]">
+                        <th className="py-3 pr-4 font-semibold">Fideicomiso</th>
+                        <th className="py-3 px-3 font-semibold text-center">Inversores</th>
+                        <th className="py-3 px-3 font-semibold text-right">Dólares (USD)</th>
+                        <th className="py-3 pl-3 font-semibold text-right">Soles (PEN)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#e7ebf1]">
+                      {cartera.distribucionFideicomisos.map((fid) => {
+                        const barPct = Math.round((fid.inversionistasCount / maxInversoresFid) * 100);
+                        return (
+                          <tr key={fid.fideicomisoId} className="hover:bg-[#f7f8fb]/60 transition-colors">
+                            <td className="py-3.5 pr-4 min-w-[180px]">
+                              <div className="font-bold text-[#10233f] text-sm">{fid.nombre}</div>
+                              <div className="mt-1.5 flex items-center gap-2">
+                                <div className="h-1.5 w-28 rounded-full bg-[#f7f8fb] border border-[#e7ebf1] overflow-hidden">
+                                  <div
+                                    className="h-full rounded-full bg-[#10233f]"
+                                    style={{ width: `${fid.inversionistasCount > 0 ? Math.max(10, barPct) : 0}%` }}
+                                  />
+                                </div>
+                                <span className="text-[10px] text-[#8d9aae]">
+                                  {fid.inversionesCount} {fid.inversionesCount === 1 ? 'operación' : 'operaciones'}
+                                </span>
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-3 text-center">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#f7f8fb] border border-[#e7ebf1] text-[#10233f] font-extrabold tabular-nums">
+                                <Users className="w-3 h-3 text-[#caa344]" />
+                                {fid.inversionistasCount}
+                              </span>
+                            </td>
+                            <td className="py-3.5 px-3 text-right font-mono font-bold text-[#10233f] tabular-nums whitespace-nowrap">
+                              {fid.montoUSD > 0 ? (
+                                formatMoney(fid.montoUSD, 'USD')
+                              ) : (
+                                <span className="text-[#8d9aae] font-normal">—</span>
+                              )}
+                            </td>
+                            <td className="py-3.5 pl-3 text-right font-mono font-bold text-[#caa344] tabular-nums whitespace-nowrap">
+                              {fid.montoPEN > 0 ? (
+                                formatMoney(fid.montoPEN, 'PEN')
+                              ) : (
+                                <span className="text-[#8d9aae] font-normal">—</span>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
 
@@ -395,7 +441,7 @@ export default function AdminDashboard() {
               <span className="text-[#8d9aae]">
                 Mostrando <strong className="text-[#10233f]">{cartera.distribucionFideicomisos.length}</strong> fideicomisos activos
               </span>
-              <div className="flex items-center gap-4 font-mono">
+              <div className="flex flex-wrap items-center gap-4 font-mono">
                 <span className="font-bold text-[#10233f]">
                   {formatMoney(cartera.totalInvertidoUSD, 'USD')}
                 </span>
@@ -408,7 +454,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* DERECHA (5/12): COMPOSICIÓN POR MONEDA (DÓLARES VS SOLES) */}
-        <div className="xl:col-span-5 bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-xs flex flex-col justify-between space-y-5">
+        <div className="xl:col-span-5 bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between space-y-5">
           <div className="flex items-center gap-2.5 pb-4 border-b border-[#e7ebf1]">
             <div className="w-9 h-9 rounded-xl bg-[#10233f]/5 text-[#10233f] flex items-center justify-center shrink-0">
               <Coins className="w-4 h-4" />
@@ -520,7 +566,7 @@ export default function AdminDashboard() {
       {/* FILA 3: TOP 5 INVERSIONISTAS + VENCIMIENTOS DE FIDEICOMISOS */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
         {/* IZQUIERDA (5/12): TOP 5 INVERSIONISTAS EN GENERAL */}
-        <div className="xl:col-span-5 bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-xs flex flex-col justify-between space-y-5">
+        <div className="xl:col-span-5 bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <div className="flex items-center justify-between pb-4 border-b border-[#e7ebf1]">
               <div className="flex items-center gap-2.5">
@@ -606,7 +652,7 @@ export default function AdminDashboard() {
         </div>
 
         {/* DERECHA (7/12): VENCIMIENTOS DE INVERSIONES */}
-        <div className="xl:col-span-7 bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-xs flex flex-col justify-between space-y-4">
+        <div className="xl:col-span-7 bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-xs flex flex-col justify-between space-y-4">
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#e7ebf1]">
               <div className="flex items-center gap-2.5">
@@ -668,52 +714,88 @@ export default function AdminDashboard() {
                 </p>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border border-[#e7ebf1]">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-[#f7f8fb] text-[#8d9aae] uppercase tracking-wider font-semibold border-b border-[#e7ebf1]">
-                    <tr>
-                      <th className="py-3 px-4">Inversionista</th>
-                      <th className="py-3 px-3">Fideicomiso</th>
-                      <th className="py-3 px-3 text-right">Monto</th>
-                      <th className="py-3 px-3">Plazo</th>
-                      <th className="py-3 px-4 text-right"></th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#e7ebf1] text-[#17233a]">
-                    {filteredVencimientos.slice(0, 6).map((item) => (
-                      <tr key={item.id} className="hover:bg-[#f7f8fb]/70 transition-colors">
-                        <td className="py-3 px-4">
-                          <div className="font-bold text-[#10233f]">{item.inversionistaNombre}</div>
-                          <div className="text-[11px] text-[#8d9aae] font-mono">
-                            {item.codigoExpediente}
-                          </div>
-                        </td>
-                        <td className="py-3 px-3 font-semibold text-[#17233a]">
-                          <div>{item.fideicomisoNombre}</div>
-                          <div className="text-[10px] font-mono text-[#8d9aae]">
-                            {item.vencimientoRaw || 'Sin fecha'}
-                          </div>
-                        </td>
-                        <td className="py-3 px-3 text-right font-mono font-bold text-[#10233f] tabular-nums whitespace-nowrap">
-                          {formatMoney(item.monto, item.moneda === 'PEN' ? 'PEN' : 'USD')}
-                        </td>
-                        <td className="py-3 px-3 whitespace-nowrap">
-                          {getTramoBadge(item.tramo, item.diasRestantes)}
-                        </td>
-                        <td className="py-3 px-4 text-right">
+              <>
+                {/* Vista Tarjetas Móvil */}
+                <div className="space-y-3 md:hidden">
+                  {filteredVencimientos.slice(0, 6).map((item) => (
+                    <div key={item.id} className="p-3.5 rounded-2xl bg-[#f7f8fb] border border-[#e7ebf1] space-y-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="font-bold text-[#10233f] text-sm truncate">{item.inversionistaNombre}</div>
+                          <div className="text-[11px] text-[#8d9aae] font-mono">{item.codigoExpediente}</div>
+                        </div>
+                        {getTramoBadge(item.tramo, item.diasRestantes)}
+                      </div>
+                      <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-[#e7ebf1]/80">
+                        <div className="min-w-0">
+                          <span className="font-semibold text-[#17233a] block truncate">{item.fideicomisoNombre}</span>
+                          <span className="text-[10px] font-mono text-[#8d9aae]">{item.vencimientoRaw || 'Sin fecha'}</span>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <span className="font-mono font-bold text-[#10233f] block">
+                            {formatMoney(item.monto, item.moneda === 'PEN' ? 'PEN' : 'USD')}
+                          </span>
                           <Link
                             href={`/admin/expedientes/${item.fichaMadreId}`}
-                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] hover:text-[#caa344] font-semibold transition-all"
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-[#caa344] hover:underline mt-0.5"
                           >
                             <span>Ver</span>
                             <ArrowRight className="w-3 h-3" />
                           </Link>
-                        </td>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Vista Tabla Escritorio */}
+                <div className="hidden md:block overflow-x-auto rounded-2xl border border-[#e7ebf1]">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[#f7f8fb] text-[#8d9aae] uppercase tracking-wider font-semibold border-b border-[#e7ebf1]">
+                      <tr>
+                        <th className="py-3 px-4">Inversionista</th>
+                        <th className="py-3 px-3">Fideicomiso</th>
+                        <th className="py-3 px-3 text-right">Monto</th>
+                        <th className="py-3 px-3">Plazo</th>
+                        <th className="py-3 px-4 text-right"></th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#e7ebf1] text-[#17233a]">
+                      {filteredVencimientos.slice(0, 6).map((item) => (
+                        <tr key={item.id} className="hover:bg-[#f7f8fb]/70 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-[#10233f]">{item.inversionistaNombre}</div>
+                            <div className="text-[11px] text-[#8d9aae] font-mono">
+                              {item.codigoExpediente}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 font-semibold text-[#17233a]">
+                            <div>{item.fideicomisoNombre}</div>
+                            <div className="text-[10px] font-mono text-[#8d9aae]">
+                              {item.vencimientoRaw || 'Sin fecha'}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-right font-mono font-bold text-[#10233f] tabular-nums whitespace-nowrap">
+                            {formatMoney(item.monto, item.moneda === 'PEN' ? 'PEN' : 'USD')}
+                          </td>
+                          <td className="py-3 px-3 whitespace-nowrap">
+                            {getTramoBadge(item.tramo, item.diasRestantes)}
+                          </td>
+                          <td className="py-3 px-4 text-right">
+                            <Link
+                              href={`/admin/expedientes/${item.fichaMadreId}`}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] hover:text-[#caa344] font-semibold transition-all"
+                            >
+                              <span>Ver</span>
+                              <ArrowRight className="w-3 h-3" />
+                            </Link>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </div>
         </div>

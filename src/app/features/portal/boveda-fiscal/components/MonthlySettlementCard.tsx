@@ -23,7 +23,7 @@ export default function MonthlySettlementCard({
 
   return (
     <div
-      className={`p-5 rounded-xl flex items-center justify-between transition-all duration-300 ${
+      className={`p-4 sm:p-5 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300 ${
         isHighlighted
           ? 'bg-[#FFFbeb] border-2 border-[#C9A84C]/30 shadow-md relative overflow-hidden transform hover:-translate-y-0.5'
           : 'bg-white border border-gray-100 shadow-sm hover:shadow-md'
@@ -37,9 +37,9 @@ export default function MonthlySettlementCard({
       )}
 
       {/* Mes y Descripción */}
-      <div className="flex items-center w-1/3">
+      <div className="flex items-center w-full md:w-1/3 min-w-0">
         <div
-          className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center mr-5 border shrink-0 ${
+          className={`w-12 h-12 rounded-lg flex flex-col items-center justify-center mr-4 sm:mr-5 border shrink-0 ${
             isHighlighted
               ? 'bg-white border-[#C9A84C]/50 text-[#C9A84C]'
               : 'bg-gray-50 border-gray-100 text-black'
@@ -53,12 +53,12 @@ export default function MonthlySettlementCard({
           </span>
         </div>
 
-        <div>
-          <p className="text-sm font-semibold text-black">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-black truncate">
             {settlement.titulo}
           </p>
           {settlement.subtitulo && (
-            <p className={`text-[10px] mt-0.5 uppercase ${isHighlighted ? 'text-gray-500' : 'text-gray-400'}`}>
+            <p className={`text-[10px] mt-0.5 uppercase truncate ${isHighlighted ? 'text-gray-500' : 'text-gray-400'}`}>
               {settlement.subtitulo}
             </p>
           )}
@@ -66,8 +66,8 @@ export default function MonthlySettlementCard({
       </div>
 
       {/* Rendimiento Neto */}
-      <div className="w-1/4 text-center">
-        <p className="text-[10px] text-gray-400 uppercase tracking-widest mb-1">
+      <div className="w-full md:w-1/4 flex md:block items-center justify-between md:text-center pt-2 md:pt-0 border-t md:border-t-0 border-gray-100">
+        <p className="text-[10px] text-gray-400 uppercase tracking-widest md:mb-1">
           Rendimiento Neto
         </p>
         <p className="text-base font-medium text-black">
@@ -76,36 +76,36 @@ export default function MonthlySettlementCard({
       </div>
 
       {/* Acciones de Descarga */}
-      <div className="w-1/3 flex justify-end space-x-3">
+      <div className="w-full md:w-1/3 grid grid-cols-2 md:flex md:justify-end gap-2.5 sm:gap-3">
         {/* Botón Liq. Pago */}
         <button
           onClick={() => onDownloadLiq(settlement.id, settlement.mesAbrev)}
-          className={`flex items-center px-4 py-2 rounded text-[10px] font-bold uppercase tracking-widest transition-colors ${
+          className={`flex items-center justify-center px-3 sm:px-4 py-2 rounded text-[10px] font-bold uppercase tracking-widest transition-colors cursor-pointer ${
             isHighlighted
               ? 'bg-white border border-gray-200 text-black hover:bg-gray-50 shadow-sm'
               : 'border border-gray-200 text-gray-400 hover:text-black hover:bg-gray-50'
           }`}
         >
-          <Receipt size={12} className="mr-2 text-gray-400 shrink-0" />
-          <span>Liq. Pago</span>
+          <Receipt size={12} className="mr-1.5 sm:mr-2 text-gray-400 shrink-0" />
+          <span className="truncate">Liq. Pago</span>
         </button>
 
         {/* Botón Retención IR */}
         {isHighlighted ? (
           <button
             onClick={() => onDownloadIR(settlement.id, settlement.mesAbrev)}
-            className="flex items-center px-4 py-2 rounded bg-[#C9A84C] border border-[#C9A84C] text-[10px] font-bold text-white hover:bg-[#b0923f] uppercase tracking-widest transition-colors shadow-md"
+            className="flex items-center justify-center px-3 sm:px-4 py-2 rounded bg-[#C9A84C] border border-[#C9A84C] text-[10px] font-bold text-white hover:bg-[#b0923f] uppercase tracking-widest transition-colors shadow-md cursor-pointer"
           >
-            <Landmark size={12} className="mr-2 shrink-0" />
-            <span>Descargar IR (5%)</span>
+            <Landmark size={12} className="mr-1.5 sm:mr-2 shrink-0" />
+            <span className="truncate">Descargar IR (5%)</span>
           </button>
         ) : (
           <button
             onClick={() => onDownloadIR(settlement.id, settlement.mesAbrev)}
-            className="flex items-center px-4 py-2 rounded border border-gray-200 text-[10px] font-bold text-gray-400 hover:text-[#C9A84C] hover:bg-amber-50/50 hover:border-[#C9A84C]/40 uppercase tracking-widest transition-colors"
+            className="flex items-center justify-center px-3 sm:px-4 py-2 rounded border border-gray-200 text-[10px] font-bold text-gray-400 hover:text-[#C9A84C] hover:bg-amber-50/50 hover:border-[#C9A84C]/40 uppercase tracking-widest transition-colors cursor-pointer"
           >
-            <Landmark size={12} className="mr-2 shrink-0" />
-            <span>Retención IR</span>
+            <Landmark size={12} className="mr-1.5 sm:mr-2 shrink-0" />
+            <span className="truncate">Retención IR</span>
           </button>
         )}
       </div>

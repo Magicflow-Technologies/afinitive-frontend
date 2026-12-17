@@ -107,23 +107,23 @@ export function ModalImportarInversionesFideicomiso({
   };
 
   return (
-    <div className="fixed inset-0 z-[80] bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-4xl max-h-[92vh] rounded-3xl border border-[#e7ebf1] bg-white shadow-2xl flex flex-col overflow-hidden font-sans">
+    <div className="fixed inset-0 z-[80] bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+      <div className="w-full max-w-4xl max-h-[92vh] rounded-2xl sm:rounded-3xl border border-[#e7ebf1] bg-white shadow-2xl flex flex-col overflow-hidden font-sans">
         
         {/* Header Modal */}
-        <div className="px-6 py-4 border-b border-[#e7ebf1] flex items-center justify-between bg-[#f7f8fb]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#caa344]/15 border border-[#caa344]/30 flex items-center justify-center text-[#caa344]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#e7ebf1] flex items-center justify-between gap-2 bg-[#f7f8fb]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#caa344]/15 border border-[#caa344]/30 flex items-center justify-center text-[#caa344] shrink-0">
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-[#10233f]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-extrabold text-[#10233f]">
                   Importación Masiva de Inversiones en Fideicomisos
                 </h3>
-                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full ${
+                <span className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full shrink-0 ${
                   etapa === 'carga'
                     ? 'bg-blue-100 text-blue-700'
                     : etapa === 'verificacion'
@@ -143,14 +143,14 @@ export function ModalImportarInversionesFideicomiso({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#8d9aae] hover:text-[#17233a] flex items-center justify-center transition-all cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#8d9aae] hover:text-[#17233a] flex items-center justify-center transition-all cursor-pointer shrink-0"
           >
             ✕
           </button>
         </div>
 
         {/* Contenido */}
-        <div className="p-6 overflow-y-auto flex-1 space-y-5">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1 space-y-5">
           
           {/* ============================================================== */}
           {/* ETAPA 1: CARGA DE ARCHIVO                                      */}
@@ -501,7 +501,7 @@ export function ModalImportarInversionesFideicomiso({
         </div>
 
         {/* Footer Modal */}
-        <div className="px-6 py-4 border-t border-[#e7ebf1] flex items-center justify-between gap-3 bg-[#f7f8fb]">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-t border-[#e7ebf1] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 bg-[#f7f8fb]">
           {etapa === 'carga' && (
             <>
               <button

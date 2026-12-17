@@ -247,8 +247,8 @@ export default function AccesosClientesPage() {
       {/* 1. Header con estadísticas */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold text-[#10233f] tracking-tight flex items-center gap-3">
-            <Lock className="w-8 h-8 text-[#caa344]" />
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#10233f] tracking-tight flex items-center gap-3">
+            <Lock className="w-7 h-7 sm:w-8 sm:h-8 text-[#caa344] shrink-0" />
             Accesos de Clientes
           </h1>
           <p className="text-sm text-[#8d9aae] mt-1">
@@ -307,7 +307,7 @@ export default function AccesosClientesPage() {
         </div>
 
         {/* Filtros */}
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
             onClick={() => setFilterStatus('TODOS')}
             className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
@@ -341,9 +341,123 @@ export default function AccesosClientesPage() {
         </div>
       </div>
 
-      {/* 4. Tabla de Clientes y Accesos */}
+      {/* 4. Tabla / Tarjetas de Clientes y Accesos */}
       <div className="bg-white border border-[#e7ebf1] rounded-2xl overflow-hidden shadow-xs">
-        <div className="overflow-x-auto">
+        {/* Vista Tarjetas Móvil */}
+        <div className="divide-y divide-[#e7ebf1] md:hidden">
+          {loading ? (
+            <div className="py-12 text-center text-xs text-[#8d9aae]">
+              <div className="flex flex-col items-center justify-center gap-2">
+                <RefreshCw className="w-6 h-6 animate-spin text-[#caa344]" />
+                <span>Cargando directorio de clientes...</span>
+              </div>
+            </div>
+          ) : filteredClientes.length === 0 ? (
+            <div className="py-12 text-center text-xs text-[#8d9aae]">
+              No se encontraron clientes con los filtros aplicados.
+            </div>
+          ) : (
+            filteredClientes.map((cliente) => {
+              const usuario = cliente.persona.usuario;
+              const isActionBusy = actionLoading === usuario?.id;
+
+              return (
+                <div key={cliente.id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#10233f] text-sm truncate">
+                        {cliente.persona.nombres} {cliente.persona.apellidos}
+                      </div>
+                      <div className="text-[#8d9aae] text-[11px] font-mono mt-0.5">
+                        {cliente.persona.tipoDocumento}: {cliente.persona.numeroDocumento}
+                      </div>
+                      <div className="text-[11px] font-mono text-[#17233a] truncate mt-0.5">
+                        {cliente.persona.correo}
+                      </div>
+                    </div>
+                    {usuario ? (
+                      <span className="font-mono font-bold text-xs text-[#caa344] bg-[#caa344]/10 border border-[#caa344]/25 px-2 py-0.5 rounded-md shrink-0">
+                        @{usuario.username}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#f7f8fb] text-[#8d9aae] border border-[#e7ebf1] shrink-0">
+                        <UserX className="w-3 h-3" />
+                        Sin cuenta
+                      </span>
+                    )}
+                  </div>
+
+                  {usuario && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        onClick={() => handleToggle2FA(usuario.id)}
+                        disabled={isActionBusy}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+                          usuario.requiere2FA
+                            ? 'bg-blue-50 border-blue-200 text-blue-700'
+                            : 'bg-[#f7f8fb] border-[#e7ebf1] text-[#8d9aae]'
+                        }`}
+                      >
+                        <ShieldCheck className={`w-3.5 h-3.5 ${usuario.requiere2FA ? 'text-blue-600' : 'text-[#8d9aae]'}`} />
+                        <span>2FA: {usuario.requiere2FA ? 'Activo' : 'Inactivo'}</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleToggleActivo(usuario.id)}
+                        disabled={isActionBusy}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer border ${
+                          usuario.activo
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                            : 'bg-red-50 border-red-200 text-red-700'
+                        }`}
+                      >
+                        <span className={`w-1.5 h-1.5 rounded-full ${usuario.activo ? 'bg-emerald-600' : 'bg-red-600'}`} />
+                        <span>{usuario.activo ? 'Habilitado' : 'Suspendido'}</span>
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#e7ebf1]/70 text-xs">
+                    <span className="text-[11px] text-[#8d9aae] font-mono">
+                      Último ingreso:{' '}
+                      {usuario?.ultimoAcceso
+                        ? new Date(usuario.ultimoAcceso).toLocaleDateString('es-PE', {
+                            day: '2-digit',
+                            month: 'short',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })
+                        : usuario
+                        ? 'Nunca'
+                        : '—'}
+                    </span>
+
+                    {usuario ? (
+                      <button
+                        onClick={() => handleOpenResetModal(cliente)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] hover:text-[#caa344] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs shrink-0"
+                      >
+                        <KeyRound className="w-3.5 h-3.5 text-amber-500" />
+                        <span>Reset Clave</span>
+                      </button>
+                    ) : (
+                      <button
+                        onClick={() => handleOpenCreateModal(cliente)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#caa344] hover:bg-[#b8923a] text-white rounded-lg text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Crear Credenciales</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Vista Tabla Escritorio */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#f7f8fb] text-[#8d9aae] uppercase tracking-wider font-semibold border-b border-[#e7ebf1]">
               <tr>
@@ -507,8 +621,8 @@ export default function AccesosClientesPage() {
       {/* 5. MODAL: CREAR CREDENCIALES DE CLIENTE                                    */}
       {/* ========================================================================= */}
       {showCreateModal && selectedCliente && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white border border-[#e7ebf1] rounded-2xl p-6 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-neutral-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-white border border-[#e7ebf1] rounded-2xl p-4 sm:p-6 shadow-2xl space-y-6">
             {/* Header del Modal */}
             <div className="flex items-center justify-between border-b border-[#e7ebf1] pb-4">
               <div className="flex items-center gap-3">
@@ -638,8 +752,8 @@ export default function AccesosClientesPage() {
       {/* 6. MODAL: RESTABLECER CONTRASEÑA                                          */}
       {/* ========================================================================= */}
       {showResetModal && selectedCliente?.persona?.usuario && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/60 backdrop-blur-sm animate-in fade-in duration-200">
-          <div className="w-full max-w-md bg-white border border-[#e7ebf1] rounded-2xl p-6 shadow-2xl space-y-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-neutral-900/60 backdrop-blur-sm animate-in fade-in duration-200">
+          <div className="w-full max-w-md max-h-[92vh] overflow-y-auto bg-white border border-[#e7ebf1] rounded-2xl p-4 sm:p-6 shadow-2xl space-y-6">
             {/* Header del Modal */}
             <div className="flex items-center justify-between border-b border-[#e7ebf1] pb-4">
               <div className="flex items-center gap-3">

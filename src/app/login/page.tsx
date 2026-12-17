@@ -156,10 +156,10 @@ export default function LoginPage() {
       <div className="absolute top-[-10%] left-[-10%] w-[60%] h-[60%] rounded-full bg-[#caa344]/5 blur-[130px] pointer-events-none" />
       <div className="absolute bottom-[-10%] right-[-10%] w-[60%] h-[60%] rounded-full bg-[#10233f]/5 blur-[130px] pointer-events-none" />
 
-      <div className="w-full max-w-md px-6 z-10">
+      <div className="w-full max-w-md px-4 sm:px-6 py-8 z-10">
         {/* Cabecera con Logotipo e imagen institucional */}
-        <div className="text-center mb-8">
-          <div className="relative inline-flex items-center justify-center w-36 h-36 rounded-full bg-white border border-[#e7ebf1] shadow-xl p-4 mb-4 transition-transform hover:scale-105 duration-300">
+        <div className="text-center mb-6 sm:mb-8">
+          <div className="relative inline-flex items-center justify-center w-24 h-24 sm:w-36 sm:h-36 rounded-full bg-white border border-[#e7ebf1] shadow-xl p-3 sm:p-4 mb-3 sm:mb-4 transition-transform hover:scale-105 duration-300">
             <Image
               src="/logo.jpg"
               alt="Afinitive Logo"
@@ -169,16 +169,16 @@ export default function LoginPage() {
               priority
             />
           </div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-[#10233f]">
+          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#10233f]">
             Afinitive
           </h1>
-          <p className="mt-2 text-sm text-[#8d9aae]">
+          <p className="mt-1.5 sm:mt-2 text-xs sm:text-sm text-[#8d9aae]">
             Plataforma de Onboarding e Inversiones
           </p>
         </div>
 
         {/* CONTENEDOR PRINCIPAL */}
-        <div className="bg-white border border-[#e7ebf1] rounded-3xl p-8 shadow-xl transition-all duration-300">
+        <div className="bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-xl transition-all duration-300">
           {step === "credentials" ? (
             /* ============================================================ */
             /* PASO 1: FORMULARIO DE CREDENCIALES                           */

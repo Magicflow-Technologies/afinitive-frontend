@@ -336,7 +336,7 @@ export function FichaMadreWizard({
                   )}
                 >
                   <div className="overflow-hidden">
-                    <div className="border-t border-[#e7ebf1] p-5 md:p-6 bg-[#f7f8fb]/40 space-y-6">
+                    <div className="border-t border-[#e7ebf1] p-4 sm:p-5 md:p-6 bg-[#f7f8fb]/40 space-y-6">
                       <fieldset disabled={readOnly} className={cn("space-y-6", readOnly && "opacity-95 cursor-default")}>
                         <StepComp />
                       </fieldset>
@@ -347,13 +347,13 @@ export function FichaMadreWizard({
                         </p>
                       )}
 
-                      <div className="flex items-center justify-between gap-3 border-t border-[#e7ebf1] pt-5">
+                      <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 border-t border-[#e7ebf1] pt-5">
                         <Button
                           type="button"
                           variant="outline"
                           onClick={atras}
                           disabled={saving}
-                          className="bg-white border border-[#e7ebf1] hover:bg-[#f7f8fb] hover:text-[#17233a] text-[#17233a] rounded-xl px-5 py-2.5 font-semibold text-xs transition-all cursor-pointer shadow-xs"
+                          className="w-full sm:w-auto bg-white border border-[#e7ebf1] hover:bg-[#f7f8fb] hover:text-[#17233a] text-[#17233a] rounded-xl px-5 py-2.5 font-semibold text-xs transition-all cursor-pointer shadow-xs"
                         >
                           {step === 0 ? (
                             'Cerrar paso'
@@ -364,7 +364,7 @@ export function FichaMadreWizard({
                           )}
                         </Button>
 
-                        <div className="flex items-center gap-2.5">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
                           {!readOnly && (
                             <Button
                               type="button"

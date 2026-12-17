@@ -464,7 +464,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
     <div className="space-y-6 font-sans pb-16">
       {notice && (
         <div
-          className={`fixed top-4 right-4 z-[60] w-full max-w-md rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md ${notice.type === 'success'
+          className={`fixed top-4 inset-x-4 sm:inset-x-auto sm:right-4 z-[60] sm:w-full sm:max-w-md rounded-2xl border px-4 py-3 shadow-2xl backdrop-blur-md ${notice.type === 'success'
             ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
             : notice.type === 'error'
               ? 'bg-red-50 border-red-200 text-red-800'
@@ -506,15 +506,15 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
               </h1>
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#8d9aae] pl-11">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#8d9aae] pl-0 sm:pl-11">
             <span>Doc: <strong className="text-[#17233a]">{base.cliente.persona.tipoDocumento} - {base.cliente.persona.numeroDocumento}</strong></span>
-            <span>•</span>
+            <span className="hidden sm:inline">•</span>
             <span>Asesor: <strong className="text-[#17233a]">{base.empleado.persona.nombres} {base.empleado.persona.apellidos}</strong></span>
           </div>
         </div>
 
         {/* Acciones y Estado del Expediente */}
-        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto pl-11 md:pl-0">
+        <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto pl-0 md:pl-0">
           {!tieneDocumentos && (
             <button
               type="button"
@@ -588,17 +588,17 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
 
       {/* MINI NAVBAR / SUB-NAVEGADOR ABAJO DE LA CABECERA */}
       <div className="sticky top-0 z-20 flex items-center justify-between gap-3 p-1.5 bg-white/95 backdrop-blur-md border border-[#e7ebf1] rounded-2xl shadow-sm mb-5">
-        <div className="flex items-center gap-1.5 overflow-x-auto">
+        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
           <button
             type="button"
             onClick={() => setActiveTab('documentos')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'documentos'
                 ? 'bg-[#caa344] text-white shadow-md shadow-[#caa344]/25'
                 : 'text-[#8d9aae] hover:text-[#17233a] hover:bg-[#f7f8fb]'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
             <span>Expediente & Fideicomisos</span>
@@ -612,13 +612,13 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
           <button
             type="button"
             onClick={() => setActiveTab('ficha')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'ficha'
                 ? 'bg-[#caa344] text-white shadow-md shadow-[#caa344]/25'
                 : 'text-[#8d9aae] hover:text-[#17233a] hover:bg-[#f7f8fb]'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
             <span>Ficha del Inversionista</span>
@@ -627,13 +627,13 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
           <button
             type="button"
             onClick={() => setActiveTab('enlaces')}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+            className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
               activeTab === 'enlaces'
                 ? 'bg-[#caa344] text-white shadow-md shadow-[#caa344]/25'
                 : 'text-[#8d9aae] hover:text-[#17233a] hover:bg-[#f7f8fb]'
             }`}
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
             </svg>
             <span>Enlace de Firma & Acceso</span>
@@ -660,7 +660,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
 
         {/* PESTAÑA 1: FICHA MADRE (WIZARD) */}
         {activeTab === 'ficha' && (
-          <div className="bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-sm">
+          <div className="bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
             <div className="mb-6 pb-4 border-b border-[#e7ebf1]">
               <h3 className="text-xl font-extrabold text-[#10233f]">1. Ficha Madre del Inversionista</h3>
               <p className="text-xs text-[#8d9aae] mt-1">
@@ -701,16 +701,16 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
         {activeTab === 'documentos' && (
           <div className="space-y-6">
             {/* Header del Expediente con Botones */}
-            <div className="bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-sm">
+            <div className="bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-[#e7ebf1]">
                 <div>
-                  <h3 className="text-xl font-extrabold text-[#10233f]">Expediente de Firmas e Inversiones</h3>
+                  <h3 className="text-lg sm:text-xl font-extrabold text-[#10233f]">Expediente de Firmas e Inversiones</h3>
                   <p className="text-xs text-[#8d9aae] mt-1">
                     Documentos KYC unificados del inversionista y portafolio de Fideicomisos de Inversión.
                   </p>
                 </div>
 
-                <div className="flex items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => {
@@ -757,7 +757,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
 
               {/* BLOQUE A: DOCUMENTOS MAESTROS KYC (FORMATOS 01 AL 04) */}
               <div className="pt-5 space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#caa344]" />
                     <h4 className="text-xs font-extrabold uppercase tracking-wider text-[#17233a]">
@@ -840,7 +840,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
             </div>
 
             {/* BLOQUE B: PORTAFOLIO DE INVERSIONES EN FIDEICOMISOS (FORMATOS 05 AL 07) */}
-            <div className="bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-sm space-y-5">
+            <div className="bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#e7ebf1]">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#10233f]" />
@@ -901,7 +901,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
                     </div>
 
                     {/* Botones de acción del Fideicomiso */}
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
                         type="button"
                         onClick={() => setShowAmpliacionModal(true)}
@@ -1163,16 +1163,16 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
 
         {/* PESTAÑA 3: ENLACE DE FIRMA Y ACCESO */}
         {activeTab === 'enlaces' && (
-          <div className="bg-white border border-[#e7ebf1] rounded-3xl p-6 shadow-sm space-y-6 max-w-4xl mx-auto">
+          <div className="bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl p-4 sm:p-6 shadow-sm space-y-6 max-w-4xl mx-auto">
             <div className="pb-4 border-b border-[#e7ebf1]">
-              <h3 className="text-xl font-extrabold text-[#10233f]">{enlaceTitulo}</h3>
+              <h3 className="text-lg sm:text-xl font-extrabold text-[#10233f]">{enlaceTitulo}</h3>
               <p className="text-xs text-[#8d9aae] mt-1">{enlaceDescripcion}</p>
             </div>
 
             <form onSubmit={handleGenerateToken} className="space-y-5">
               {enlaceEsDeFirma ? (
                 <div>
-                  <div className="flex items-center justify-between mb-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                     <label className="block text-xs font-bold uppercase tracking-wider text-[#17233a]">
                       Formatos a firmar ({selectedDocIds.length} de {documentos.length} seleccionados)
                     </label>
@@ -1309,7 +1309,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
                 </div>
               ) : (
                 <div className="rounded-2xl border border-[#e7ebf1] bg-[#f7f8fb] p-4 space-y-3 shadow-sm">
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div>
                       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase bg-white border border-[#e7ebf1] text-[#17233a]">
                         <span className={`w-1.5 h-1.5 rounded-full ${tokenActivo.estado === 'ACTIVO' ? 'bg-[#caa344] animate-pulse' : 'bg-[#8d9aae]'}`} />
@@ -1320,7 +1320,7 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
                       </p>
                     </div>
 
-                    <div className="text-right shrink-0">
+                    <div className="text-left sm:text-right shrink-0">
                       <span className="text-[10px] text-[#17233a] font-bold block font-mono">
                         {tokenActivo.documentos && tokenActivo.documentos.length > 0
                           ? `${tokenActivo.documentos.length} formatos a firmar`
@@ -1395,23 +1395,23 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
 
         {/* 3. MODAL DE PREVISUALIZACIÓN DE DOCUMENTO (PREMIUM A4 SIMULATOR) */}
         {previewDoc && (
-          <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-            <div className="w-full max-w-5xl h-[92vh] bg-white border border-[#e7ebf1] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
-              <div className="px-6 py-4 border-b border-[#e7ebf1] flex items-center justify-between bg-[#f7f8fb]">
-                <div>
+          <div className="fixed inset-0 bg-neutral-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-4">
+            <div className="w-full max-w-5xl h-[92vh] bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+              <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#e7ebf1] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#f7f8fb]">
+                <div className="min-w-0">
                   <span className="text-[10px] uppercase tracking-wider font-bold text-[#8d9aae] font-mono">
                     Previsualización de Documento
                   </span>
-                  <div className="flex items-center gap-2 mt-0.5">
-                    <h3 className="text-base font-bold text-[#10233f] truncate max-w-lg">{previewDoc.nombreArchivo}</h3>
+                  <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                    <h3 className="text-sm sm:text-base font-bold text-[#10233f] truncate max-w-full sm:max-w-lg">{previewDoc.nombreArchivo}</h3>
                     {previewDoc.rutaArchivo && previewDoc.rutaArchivo.startsWith('http') && (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold shrink-0">
                         PDF en Supabase
                       </span>
                     )}
                   </div>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2 shrink-0">
                   {previewDoc.rutaArchivo && previewDoc.rutaArchivo.startsWith('http') && (
                     <a
                       href={previewDoc.rutaArchivo}

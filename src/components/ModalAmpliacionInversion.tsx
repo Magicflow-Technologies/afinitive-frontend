@@ -194,38 +194,38 @@ export function ModalAmpliacionInversion({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-      <div className="w-full max-w-xl rounded-3xl border border-[#e7ebf1] bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div className="fixed inset-0 z-50 bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
+      <div className="w-full max-w-xl rounded-2xl sm:rounded-3xl border border-[#e7ebf1] bg-white shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
         {/* Cabecera */}
-        <div className="px-6 py-5 border-b border-[#e7ebf1] flex items-center justify-between bg-gradient-to-r from-white via-white to-[#f7f8fb]">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-[#caa344]/15 border border-[#caa344]/30 flex items-center justify-center text-[#caa344] font-bold text-lg shadow-sm">
+        <div className="px-4 sm:px-6 py-4 sm:py-5 border-b border-[#e7ebf1] flex items-center justify-between gap-2 bg-gradient-to-r from-white via-white to-[#f7f8fb]">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#caa344]/15 border border-[#caa344]/30 flex items-center justify-center text-[#caa344] font-bold text-lg shadow-sm shrink-0">
               📈
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base font-extrabold text-[#10233f]">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="text-sm sm:text-base font-extrabold text-[#10233f]">
                   Ampliación de Inversión
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#caa344]/15 border border-[#caa344]/30 text-[#caa344]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-[#caa344]/15 border border-[#caa344]/30 text-[#caa344] shrink-0">
                   Ampliación N° {proximaAmpliacionNum} (v{proximaVersion})
                 </span>
               </div>
-              <p className="text-xs text-[#8d9aae] mt-0.5">
+              <p className="text-xs text-[#8d9aae] mt-0.5 truncate">
                 {inversion.fideicomiso?.nombre || 'Fideicomiso'} — Genera automáticamente la Carta de Solicitud de Ampliación
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-[#8d9aae] hover:text-[#10233f] hover:bg-[#f7f8fb] transition-all cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-[#8d9aae] hover:text-[#10233f] hover:bg-[#f7f8fb] transition-all cursor-pointer shrink-0"
           >
             ✕
           </button>
         </div>
 
         {/* Contenido del Formulario */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-5 overflow-y-auto">
           {error && (
             <div className="p-3.5 bg-red-50 border border-red-200 rounded-xl text-xs font-semibold text-red-600 flex items-center gap-2">
               <span>⚠️</span>
@@ -234,7 +234,7 @@ export function ModalAmpliacionInversion({
           )}
 
           {/* Cards de Trazabilidad Financiera */}
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
             <div className="p-3.5 rounded-2xl bg-[#f7f8fb] border border-[#e7ebf1]">
               <span className="block text-[10px] font-mono font-bold text-[#8d9aae] uppercase">Inversión Anterior</span>
               <span className="block text-sm font-extrabold text-[#17233a] mt-1 truncate" title={`Anterior: ${monedaSimbolo} ${montoAnterior.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}>
@@ -365,7 +365,7 @@ export function ModalAmpliacionInversion({
           </div>
 
           {/* Botones de Acción */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#e7ebf1]">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-[#e7ebf1]">
             <button
               type="button"
               onClick={onClose}

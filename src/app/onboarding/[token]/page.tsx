@@ -601,23 +601,23 @@ export default function OnboardingFlowPage() {
 
       {/* 1. HEADER */}
       <div className="flex flex-col min-h-screen w-full">
-        <header className="flex items-center justify-between gap-4 border-b border-[#e7ebf1] px-6 md:px-10 py-4 bg-white shadow-xs">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#caa344] animate-pulse" />
-            <span className="text-xs uppercase tracking-widest text-[#8d9aae] font-semibold font-mono">{codigo}</span>
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e7ebf1] px-4 sm:px-6 md:px-10 py-3.5 sm:py-4 bg-white shadow-xs">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#caa344] animate-pulse shrink-0" />
+            <span className="text-xs uppercase tracking-widest text-[#8d9aae] font-semibold font-mono truncate">{codigo}</span>
             <span className="hidden md:inline text-[#e7ebf1]">•</span>
-            <span className="hidden md:inline text-sm font-semibold text-[#10233f]">
+            <span className="hidden md:inline text-sm font-semibold text-[#10233f] truncate">
               {titular?.nombres_apellidos || 'Inversionista'}
             </span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             {token === 'session' && (
               <button
                 type="button"
                 onClick={() => router.push('/portal')}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#caa344] hover:bg-[#b8923a] text-white text-xs font-bold transition-all cursor-pointer shadow-sm"
               >
-                <span>← Ir a Mi Portal de Inversiones</span>
+                <span>← Mi Portal</span>
               </button>
             )}
 
@@ -634,7 +634,7 @@ export default function OnboardingFlowPage() {
         </header>
 
         {/* 2. PANTALLA PRINCIPAL */}
-        <main className="flex-1 p-6 md:p-10">
+        <main className="flex-1 p-4 sm:p-6 md:p-10">
           <div className="max-w-5xl mx-auto w-full">
             {procesoFinalizado ? (
               <div className="text-center space-y-6 py-16">
@@ -892,23 +892,23 @@ export default function OnboardingFlowPage() {
 
       {/* MODAL DE PREVISUALIZACIÓN DE DOCUMENTO */}
       {previewDoc && (
-        <div className="fixed inset-0 z-[85] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-5xl h-[92vh] bg-white border border-[#e7ebf1] rounded-3xl overflow-hidden shadow-2xl flex flex-col">
-            <div className="px-6 py-4 border-b border-[#e7ebf1] flex items-center justify-between bg-[#f7f8fb]">
-              <div>
+        <div className="fixed inset-0 z-[85] bg-black/60 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4">
+          <div className="w-full max-w-5xl h-[92vh] bg-white border border-[#e7ebf1] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col">
+            <div className="px-4 sm:px-6 py-3 sm:py-4 border-b border-[#e7ebf1] flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-[#f7f8fb]">
+              <div className="min-w-0">
                 <span className="text-[10px] uppercase tracking-wider font-semibold text-[#8d9aae] font-mono">
                   Previsualización de Documento
                 </span>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <h3 className="text-base font-bold text-[#10233f] truncate max-w-lg">{previewDoc.nombreArchivo}</h3>
+                <div className="flex flex-wrap items-center gap-2 mt-0.5">
+                  <h3 className="text-sm sm:text-base font-bold text-[#10233f] truncate max-w-full sm:max-w-lg">{previewDoc.nombreArchivo}</h3>
                   {previewDoc.rutaArchivo && previewDoc.rutaArchivo.startsWith('http') && (
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold shrink-0">
                       PDF en Supabase
                     </span>
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-end gap-2 shrink-0">
                 {previewDoc.rutaArchivo && previewDoc.rutaArchivo.startsWith('http') && (
                   <a
                     href={previewDoc.rutaArchivo}
@@ -971,26 +971,26 @@ export default function OnboardingFlowPage() {
       )}
 
       {firmaModalAbierto && (
-        <div className="fixed inset-0 z-[80] bg-neutral-950/90 backdrop-blur-sm flex flex-col bg-white text-slate-900">
+        <div className="fixed inset-0 z-[80] flex flex-col bg-white text-slate-900 overflow-y-auto lg:overflow-hidden">
           {/* Header Superior */}
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 bg-slate-50">
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Firma digital del expediente</h3>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 sm:px-6 py-3.5 sm:py-4 bg-slate-50 shrink-0">
+            <div className="min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-slate-900">Firma digital del expediente</h3>
               <p className="text-xs text-slate-500 mt-0.5">Traza tu firma en el recuadro y valida tus datos para completar tu registro.</p>
             </div>
             <button
               type="button"
               onClick={() => setFirmaModalAbierto(false)}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer shadow-sm"
+              className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-all cursor-pointer shadow-sm shrink-0"
             >
               Volver a documentos
             </button>
           </div>
 
           {/* Cuerpo en 2 Columnas (Split View) */}
-          <div className="flex-1 min-h-0 p-4 sm:p-6 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div className="flex-1 lg:min-h-0 p-4 sm:p-6 max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-stretch">
             {/* Columna Izquierda: Lienzo de Firma */}
-            <div className="lg:col-span-7 flex flex-col min-h-[300px] lg:min-h-0 bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+            <div className="lg:col-span-7 flex flex-col min-h-[260px] sm:min-h-[300px] lg:min-h-0 bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm">
               <div className="flex items-center justify-between mb-3">
                 <span className="text-xs font-bold uppercase tracking-wider text-slate-500">Recuadro de firma manuscrita</span>
                 <button
