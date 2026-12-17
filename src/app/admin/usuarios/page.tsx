@@ -18,6 +18,7 @@ import {
   EyeOff,
   Briefcase,
   Lock,
+  Pencil,
   UserCheck,
   UserX,
 } from 'lucide-react';
@@ -89,6 +90,23 @@ export default function UsuariosSistemaPage() {
   const [showResetPassword, setShowResetPassword] = useState(false);
   const [resetError, setResetError] = useState('');
   const [copiedResetPass, setCopiedResetPass] = useState(false);
+
+  // Estados Modal Editar Usuario (Nombre, Usuario, Contraseña, etc.)
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [editForm, setEditForm] = useState({
+    nombres: '',
+    apellidos: '',
+    username: '',
+    correo: '',
+    telefono: '',
+    cargo: '',
+    area: '',
+    rolId: '',
+    password: '',
+  });
+  const [showEditPassword, setShowEditPassword] = useState(false);
+  const [editError, setEditError] = useState('');
+  const [copiedEditPass, setCopiedEditPass] = useState(false);
 
   // Cargar usuarios y roles
   const loadData = async () => {
@@ -172,6 +190,92 @@ export default function UsuariosSistemaPage() {
       await loadData();
     } catch (err: any) {
       setCreateError(err.message || 'Error al registrar el usuario del sistema.');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleOpenEditModal = (usuario: UsuarioItem) => {
+    setSelectedUser(usuario);
+    setEditForm({
+      nombres: usuario.persona.nombres || '',
+      apellidos: usuario.persona.apellidos || '',
+      username: usuario.username || '',
+      correo: usuario.persona.correo || '',
+      telefono: usuario.persona.telefono || '',
+      cargo: usuario.persona.empleado?.cargo || '',
+      area: usuario.persona.empleado?.area || '',
+      rolId: usuario.rolId || '',
+      password: '',
+    });
+    setShowEditPassword(false);
+    setEditError('');
+    setCopiedEditPass(false);
+    setShowEditModal(true);
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedUser) return;
+
+    if (!editForm.nombres.trim() || !editForm.apellidos.trim() || !editForm.username.trim()) {
+      setEditError('Nombres, apellidos y usuario son obligatorios.');
+      return;
+    }
+
+    if (editForm.username.trim().length < 3) {
+      setEditError('El nombre de usuario debe tener al menos 3 caracteres.');
+      return;
+    }
+
+    if (editForm.password.trim() && editForm.password.trim().length < 6) {
+      setEditError('Si ingresas una nueva contraseña, debe tener al menos 6 caracteres.');
+      return;
+    }
+
+    try {
+      setActionLoading('edit');
+      const updatedUser = await api.actualizarUsuarioSistema(selectedUser.id, {
+        nombres: editForm.nombres.trim(),
+        apellidos: editForm.apellidos.trim(),
+        username: editForm.username.trim().toLowerCase(),
+        correo: editForm.correo.trim(),
+        telefono: editForm.telefono.trim(),
+        cargo: editForm.cargo.trim() || undefined,
+        area: editForm.area.trim(),
+        rolId: editForm.rolId || undefined,
+        password: editForm.password.trim() ? editForm.password.trim() : undefined,
+      });
+
+      // Si el administrador editó su propia cuenta, sincronizar la sesión local
+      try {
+        const rawSession = localStorage.getItem('userSession');
+        if (rawSession) {
+          const parsed = JSON.parse(rawSession);
+          if (parsed?.id === selectedUser.id && updatedUser) {
+            localStorage.setItem(
+              'userSession',
+              JSON.stringify({
+                ...parsed,
+                username: updatedUser.username ?? parsed.username,
+                rol: updatedUser.rol?.nombre ?? parsed.rol,
+                persona: updatedUser.persona ?? parsed.persona,
+              }),
+            );
+          }
+        }
+      } catch {
+        // Ignorar errores de almacenamiento local
+      }
+
+      setFeedback({
+        type: 'success',
+        message: `Cuenta de ${editForm.nombres.trim()} ${editForm.apellidos.trim()} (@${editForm.username.trim().toLowerCase()}) actualizada correctamente.`,
+      });
+      setShowEditModal(false);
+      await loadData();
+    } catch (err: any) {
+      setEditError(err.message || 'Error al actualizar el usuario.');
     } finally {
       setActionLoading(null);
     }
@@ -494,13 +598,23 @@ export default function UsuariosSistemaPage() {
                         : 'Nunca'}
                     </span>
 
-                    <button
-                      onClick={() => handleOpenResetModal(u)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs shrink-0"
-                    >
-                      <KeyRound className="w-3.5 h-3.5 text-[#caa344]" />
-                      <span>Reset Clave</span>
-                    </button>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        onClick={() => handleOpenEditModal(u)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-[#10233f]" />
+                        <span>Editar</span>
+                      </button>
+
+                      <button
+                        onClick={() => handleOpenResetModal(u)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                      >
+                        <KeyRound className="w-3.5 h-3.5 text-[#caa344]" />
+                        <span>Reset Clave</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               );
@@ -638,13 +752,23 @@ export default function UsuariosSistemaPage() {
 
                       {/* Acciones */}
                       <td className="py-4 px-6 text-right">
-                        <button
-                          onClick={() => handleOpenResetModal(u)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs"
-                        >
-                          <KeyRound className="w-3.5 h-3.5 text-[#caa344]" />
-                          <span>Reset Clave</span>
-                        </button>
+                        <div className="inline-flex items-center justify-end gap-2">
+                          <button
+                            onClick={() => handleOpenEditModal(u)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                          >
+                            <Pencil className="w-3.5 h-3.5 text-[#10233f]" />
+                            <span>Editar</span>
+                          </button>
+
+                          <button
+                            onClick={() => handleOpenResetModal(u)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] rounded-lg text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                          >
+                            <KeyRound className="w-3.5 h-3.5 text-[#caa344]" />
+                            <span>Reset Clave</span>
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -1002,6 +1126,202 @@ export default function UsuariosSistemaPage() {
                   className="px-5 py-2 bg-[#caa344] hover:bg-[#b8923a] text-white text-xs font-semibold rounded-xl cursor-pointer shadow-xs disabled:opacity-50 transition-colors"
                 >
                   {actionLoading === 'reset' ? 'Actualizando...' : 'Restablecer Clave'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 7. MODAL: EDITAR USUARIO DEL SISTEMA (NOMBRE, USUARIO Y CONTRASEÑA)        */}
+      {/* ========================================================================= */}
+      {showEditModal && selectedUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200">
+          <div className="w-full max-w-xl max-h-[92vh] overflow-y-auto bg-white border border-[#e7ebf1] rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
+            <div className="flex items-center justify-between border-b border-[#e7ebf1] pb-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#caa344]/10 border border-[#caa344]/20 flex items-center justify-center text-[#caa344] shrink-0">
+                  <Pencil className="w-5 h-5" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="text-base font-bold text-[#10233f] truncate">
+                    Editar Cuenta ({selectedUser.rol?.nombre?.toUpperCase() || 'USUARIO'})
+                  </h3>
+                  <p className="text-xs text-[#8d9aae] truncate">
+                    Actualiza nombre, usuario de acceso o contraseña de @{selectedUser.username}.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowEditModal(false)}
+                className="text-[#8d9aae] hover:text-[#10233f] text-lg font-bold cursor-pointer transition-colors shrink-0 ml-2"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              {editError && (
+                <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-600">
+                  {editError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-[#17233a] mb-1">
+                    Nombres *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.nombres}
+                    onChange={(e) => setEditForm({ ...editForm, nombres: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm text-[#10233f] focus:outline-none focus:border-[#caa344]"
+                    placeholder="Nombres"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-[#17233a] mb-1">
+                    Apellidos *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.apellidos}
+                    onChange={(e) => setEditForm({ ...editForm, apellidos: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm text-[#10233f] focus:outline-none focus:border-[#caa344]"
+                    placeholder="Apellidos"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-[#17233a] mb-1">
+                    Usuario de Acceso *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.username}
+                    onChange={(e) =>
+                      setEditForm({ ...editForm, username: e.target.value.toLowerCase().trim() })
+                    }
+                    className="w-full px-3.5 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm font-mono text-[#10233f] focus:outline-none focus:border-[#caa344]"
+                    placeholder="ej. operador.afinitive"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-[#17233a] mb-1">
+                    Rol
+                  </label>
+                  <select
+                    value={editForm.rolId}
+                    onChange={(e) => setEditForm({ ...editForm, rolId: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm text-[#10233f] uppercase font-semibold focus:outline-none focus:border-[#caa344]"
+                  >
+                    {roles.map((r) => (
+                      <option key={r.id} value={r.id}>
+                        {r.nombre.toUpperCase()}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-[#17233a] mb-1">
+                    Correo Electrónico
+                  </label>
+                  <input
+                    type="email"
+                    value={editForm.correo}
+                    onChange={(e) => setEditForm({ ...editForm, correo: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm text-[#10233f] focus:outline-none focus:border-[#caa344]"
+                    placeholder="correo@afinitive.com"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase text-[#17233a] mb-1">
+                    Cargo / Área
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.cargo}
+                    onChange={(e) => setEditForm({ ...editForm, cargo: e.target.value })}
+                    className="w-full px-3.5 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm text-[#10233f] focus:outline-none focus:border-[#caa344]"
+                    placeholder="Ej. Operador Fiduciario"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-2 border-t border-[#e7ebf1]">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-xs font-semibold uppercase text-[#17233a]">
+                    Nueva Contraseña (Opcional)
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setEditForm({ ...editForm, password: generarPasswordSegura() })}
+                    className="text-xs text-[#caa344] hover:text-[#b8923a] font-semibold cursor-pointer"
+                  >
+                    🎲 Generar Segura
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    type={showEditPassword ? 'text' : 'password'}
+                    value={editForm.password}
+                    onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
+                    className="w-full pl-3.5 pr-20 py-2.5 bg-[#f7f8fb] border border-[#e7ebf1] rounded-xl text-sm text-[#10233f] font-mono focus:outline-none focus:border-[#caa344]"
+                    placeholder="Dejar vacío para mantener la clave actual"
+                  />
+                  <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                    {editForm.password && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(editForm.password);
+                          setCopiedEditPass(true);
+                          setTimeout(() => setCopiedEditPass(false), 2000);
+                        }}
+                        className="p-1.5 text-[#8d9aae] hover:text-[#10233f] cursor-pointer"
+                        title="Copiar contraseña"
+                      >
+                        {copiedEditPass ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setShowEditPassword(!showEditPassword)}
+                      className="p-1.5 text-[#8d9aae] hover:text-[#10233f] cursor-pointer"
+                    >
+                      {showEditPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+                <p className="text-[11px] text-[#8d9aae] mt-1">
+                  Solo se actualizará la contraseña si escribes una nueva (mínimo 6 caracteres).
+                </p>
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 pt-4 border-t border-[#e7ebf1]">
+                <button
+                  type="button"
+                  onClick={() => setShowEditModal(false)}
+                  className="px-4 py-2.5 bg-white hover:bg-[#f7f8fb] border border-[#e7ebf1] text-[#17233a] text-xs font-semibold rounded-xl cursor-pointer transition-colors"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={actionLoading === 'edit'}
+                  className="px-5 py-2.5 bg-[#caa344] hover:bg-[#b8923a] text-white text-xs font-bold rounded-xl cursor-pointer shadow-xs disabled:opacity-50 transition-colors"
+                >
+                  {actionLoading === 'edit' ? 'Guardando cambios...' : 'Guardar Cambios'}
                 </button>
               </div>
             </form>

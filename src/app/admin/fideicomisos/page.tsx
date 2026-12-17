@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { api, Fideicomiso } from '@/services/api';
+import { ModalInversionistasFideicomiso } from '@/components/ModalInversionistasFideicomiso';
 
 export default function FideicomisosAdminPage() {
   const [fideicomisos, setFideicomisos] = useState<Fideicomiso[]>([]);
@@ -15,6 +16,7 @@ export default function FideicomisosAdminPage() {
   const [editingFid, setEditingFid] = useState<Fideicomiso | null>(null);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+  const [selectedFidInversionistas, setSelectedFidInversionistas] = useState<Fideicomiso | null>(null);
 
   // Formulario
   const [formData, setFormData] = useState({
@@ -304,20 +306,29 @@ export default function FideicomisosAdminPage() {
           {filtered.map((fid) => (
             <div
               key={fid.id}
-              className="bg-white border border-[#e7ebf1] hover:border-[#caa344] rounded-3xl p-5 shadow-xs transition-all flex flex-col justify-between gap-4 group"
+              onClick={() => setSelectedFidInversionistas(fid)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  setSelectedFidInversionistas(fid);
+                }
+              }}
+              className="bg-white border border-[#e7ebf1] hover:border-[#caa344] rounded-3xl p-5 shadow-xs hover:shadow-md transition-all flex flex-col justify-between gap-4 group cursor-pointer text-left"
             >
               <div>
                 {/* Cabecera Tarjeta */}
                 <div className="flex items-start justify-between gap-3 mb-2">
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-[10px] font-mono font-bold text-[#8d9aae] uppercase block">
                       Fideicomiso
                     </span>
-                    <h3 className="text-base font-extrabold text-[#10233f] group-hover:text-[#caa344] transition-colors">
+                    <h3 className="text-base font-extrabold text-[#10233f] group-hover:text-[#caa344] transition-colors truncate">
                       {fid.nombre}
                     </h3>
                   </div>
-                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#caa344]/15 border border-[#caa344]/30 text-[#caa344] font-mono">
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#caa344]/15 border border-[#caa344]/30 text-[#caa344] font-mono shrink-0 group-hover:bg-[#caa344] group-hover:text-white transition-colors">
                     {fid._count?.inversiones || 0} {fid._count?.inversiones === 1 ? 'inversión' : 'inversiones'}
                   </span>
                 </div>
@@ -377,28 +388,40 @@ export default function FideicomisosAdminPage() {
               </div>
 
               {/* Botones de Acción */}
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#e7ebf1]">
-                <button
-                  type="button"
-                  onClick={() => handleOpenEdit(fid)}
-                  className="px-3 py-1.5 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] hover:text-[#caa344] text-xs font-semibold transition-all cursor-pointer shadow-xs inline-flex items-center gap-1.5"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                  </svg>
-                  <span>Editar</span>
-                </button>
+              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#e7ebf1]">
+                <span className="text-[11px] font-bold text-[#caa344] group-hover:underline">
+                  Ver inversionistas →
+                </span>
 
-                <button
-                  type="button"
-                  onClick={() => handleDelete(fid)}
-                  className="p-1.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 text-xs transition-all cursor-pointer"
-                  title="Eliminar o desactivar fideicomiso"
-                >
-                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                  </svg>
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleOpenEdit(fid);
+                    }}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-[#17233a] hover:text-[#caa344] text-xs font-semibold transition-all cursor-pointer shadow-xs inline-flex items-center gap-1.5"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
+                    <span>Editar</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDelete(fid);
+                    }}
+                    className="p-1.5 rounded-xl bg-red-50 border border-red-200 hover:bg-red-100 text-red-600 text-xs transition-all cursor-pointer"
+                    title="Eliminar o desactivar fideicomiso"
+                  >
+                    <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -749,6 +772,14 @@ export default function FideicomisosAdminPage() {
           </div>
         </div>
       )}
+
+      {/* 6. MODAL LISTADO DE INVERSIONISTAS DEL FIDEICOMISO */}
+      <ModalInversionistasFideicomiso
+        isOpen={Boolean(selectedFidInversionistas)}
+        fideicomisoId={selectedFidInversionistas?.id ?? null}
+        fideicomisoNombreFallback={selectedFidInversionistas?.nombre}
+        onClose={() => setSelectedFidInversionistas(null)}
+      />
     </div>
   );
 }

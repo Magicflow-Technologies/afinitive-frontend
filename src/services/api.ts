@@ -73,6 +73,42 @@ export interface Fideicomiso {
   _count?: { inversiones: number };
 }
 
+export interface InversionistaFideicomisoItem {
+  inversionId: string;
+  fichaMadreId: string;
+  codigoExpediente: string;
+  estadoExpediente: string;
+  nombreCompleto: string;
+  nombres: string;
+  apellidos: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  correo: string;
+  monto: number;
+  moneda: 'USD' | 'PEN';
+  tasaInteres: string;
+  vencimiento: string;
+  estadoInversion: string;
+}
+
+export interface DetalleInversionistasFideicomiso {
+  fideicomiso: {
+    id: string;
+    nombre: string;
+    patrimonioNombreLargo?: string | null;
+    emisorFiduciario?: string | null;
+    monedaDefault?: string | null;
+    tasaInteresDefault?: string | null;
+  };
+  resumen: {
+    totalInversionistas: number;
+    totalInversiones: number;
+    totalUSD: number;
+    totalPEN: number;
+  };
+  inversionistas: InversionistaFideicomisoItem[];
+}
+
 export interface AmpliacionInversion {
   id: string;
   inversionFideicomisoId: string;
@@ -634,6 +670,29 @@ export const api = {
   },
 
   /**
+   * Actualiza nombre, datos de contacto, usuario y/o contraseña de un usuario del sistema.
+   */
+  actualizarUsuarioSistema: (
+    usuarioId: string,
+    payload: {
+      nombres?: string;
+      apellidos?: string;
+      correo?: string;
+      telefono?: string;
+      cargo?: string;
+      area?: string;
+      rolId?: string;
+      username?: string;
+      password?: string;
+    },
+  ) => {
+    return fetchAPI<any>(`/usuarios/${usuarioId}/sistema`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  /**
    * Actualiza el rol asignado a un usuario interno.
    */
   cambiarRolUsuario: (usuarioId: string, rolId: string) => {
@@ -869,6 +928,10 @@ export const api = {
   // --- Módulo Fideicomisos e Inversiones ---
   obtenerFideicomisosCatalogo: (): Promise<Fideicomiso[]> => {
     return fetchAPI<Fideicomiso[]>('/fideicomisos');
+  },
+
+  obtenerInversionistasFideicomiso: (fideicomisoId: string): Promise<DetalleInversionistasFideicomiso> => {
+    return fetchAPI<DetalleInversionistasFideicomiso>(`/fideicomisos/${fideicomisoId}/inversionistas`);
   },
 
   crearFideicomiso: (payload: Partial<Fideicomiso>): Promise<Fideicomiso> => {

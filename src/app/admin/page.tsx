@@ -7,6 +7,7 @@ import {
   DashboardResumen,
   TramoVencimiento,
 } from '@/services/api';
+import { ModalInversionistasFideicomiso } from '@/components/ModalInversionistasFideicomiso';
 import {
   AlertTriangle,
   ArrowRight,
@@ -45,6 +46,20 @@ export default function AdminDashboard() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [filtroVenc, setFiltroVenc] = useState<VencimientoFiltro>('URGENTES');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [selectedFidModal, setSelectedFidModal] = useState<{ id: string; nombre: string } | null>(null);
+
+  useEffect(() => {
+    try {
+      const session = localStorage.getItem('userSession');
+      if (session) {
+        const parsed = JSON.parse(session);
+        setIsAdmin(String(parsed?.rol || '').toLowerCase() === 'admin');
+      }
+    } catch {
+      setIsAdmin(false);
+    }
+  }, []);
 
   const loadDashboard = async (isManual = false) => {
     try {
@@ -338,7 +353,17 @@ export default function AdminDashboard() {
                   {cartera.distribucionFideicomisos.map((fid) => {
                     const barPct = Math.round((fid.inversionistasCount / maxInversoresFid) * 100);
                     return (
-                      <div key={fid.fideicomisoId} className="p-3.5 rounded-2xl bg-[#f7f8fb] border border-[#e7ebf1] space-y-2.5">
+                      <div
+                        key={fid.fideicomisoId}
+                        onClick={() => {
+                          if (isAdmin) {
+                            setSelectedFidModal({ id: fid.fideicomisoId, nombre: fid.nombre });
+                          }
+                        }}
+                        className={`p-3.5 rounded-2xl bg-[#f7f8fb] border border-[#e7ebf1] space-y-2.5 ${
+                          isAdmin ? 'hover:border-[#caa344] cursor-pointer transition-all' : ''
+                        }`}
+                      >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="font-bold text-[#10233f] text-sm truncate">{fid.nombre}</div>
@@ -391,9 +416,19 @@ export default function AdminDashboard() {
                       {cartera.distribucionFideicomisos.map((fid) => {
                         const barPct = Math.round((fid.inversionistasCount / maxInversoresFid) * 100);
                         return (
-                          <tr key={fid.fideicomisoId} className="hover:bg-[#f7f8fb]/60 transition-colors">
+                          <tr
+                            key={fid.fideicomisoId}
+                            onClick={() => {
+                              if (isAdmin) {
+                                setSelectedFidModal({ id: fid.fideicomisoId, nombre: fid.nombre });
+                              }
+                            }}
+                            className={`hover:bg-[#f7f8fb]/60 transition-colors ${isAdmin ? 'cursor-pointer group' : ''}`}
+                          >
                             <td className="py-3.5 pr-4 min-w-[180px]">
-                              <div className="font-bold text-[#10233f] text-sm">{fid.nombre}</div>
+                              <div className={`font-bold text-[#10233f] text-sm ${isAdmin ? 'group-hover:text-[#caa344] transition-colors' : ''}`}>
+                                {fid.nombre}
+                              </div>
                               <div className="mt-1.5 flex items-center gap-2">
                                 <div className="h-1.5 w-28 rounded-full bg-[#f7f8fb] border border-[#e7ebf1] overflow-hidden">
                                   <div
@@ -800,6 +835,15 @@ export default function AdminDashboard() {
           </div>
         </div>
       </div>
+
+      {isAdmin && (
+        <ModalInversionistasFideicomiso
+          isOpen={Boolean(selectedFidModal)}
+          fideicomisoId={selectedFidModal?.id ?? null}
+          fideicomisoNombreFallback={selectedFidModal?.nombre}
+          onClose={() => setSelectedFidModal(null)}
+        />
+      )}
     </div>
   );
 }
