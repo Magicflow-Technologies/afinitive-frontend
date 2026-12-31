@@ -97,6 +97,10 @@ export function ModalAsociarFideicomiso({
   const [correoOpCoril, setCorreoOpCoril] = useState('');
   const [correoOpCorfid, setCorreoOpCorfid] = useState('');
   const [enlaceCronograma, setEnlaceCronograma] = useState('');
+  const [cronogramaPdfFile, setCronogramaPdfFile] = useState<File | null>(null);
+  const [cronogramaPdfUrlActual, setCronogramaPdfUrlActual] = useState('');
+  const [cronogramaPdfNombreActual, setCronogramaPdfNombreActual] = useState('');
+  const [removingPdf, setRemovingPdf] = useState(false);
   const [observaciones, setObservaciones] = useState('');
 
   const [saving, setSaving] = useState(false);
@@ -139,6 +143,9 @@ export function ModalAsociarFideicomiso({
       setCorreoOpCoril(inversionAEditar.correoOpCoril || '');
       setCorreoOpCorfid(inversionAEditar.correoOpCorfid || '');
       setEnlaceCronograma(inversionAEditar.enlaceCronograma || '');
+      setCronogramaPdfFile(null);
+      setCronogramaPdfUrlActual(inversionAEditar.cronogramaPdfUrl || '');
+      setCronogramaPdfNombreActual(inversionAEditar.cronogramaPdfNombre || 'Cronograma.pdf');
       setObservaciones(inversionAEditar.observaciones || '');
     } else {
       // Valor inicial por defecto al abrir para nueva asociación
@@ -179,6 +186,9 @@ export function ModalAsociarFideicomiso({
       setVigenciaInstruccion('Seis (06) días hábiles');
       setVencimiento('');
       setEnlaceCronograma('');
+      setCronogramaPdfFile(null);
+      setCronogramaPdfUrlActual('');
+      setCronogramaPdfNombreActual('');
       setObservaciones('');
     }
   }, [isOpen, inversionAEditar, catalogoFideicomisos]);
@@ -236,8 +246,10 @@ export function ModalAsociarFideicomiso({
     setError('');
 
     try {
+      let targetInversionId = inversionAEditar?.id || '';
+
       if (inversionAEditar) {
-        await api.actualizarInversionFideicomiso(inversionAEditar.id, {
+        const updated = await api.actualizarInversionFideicomiso(inversionAEditar.id, {
           moneda,
           monto: numMonto,
           montoLetras,
@@ -259,8 +271,9 @@ export function ModalAsociarFideicomiso({
           enlaceCronograma,
           observaciones,
         });
+        targetInversionId = updated.id;
       } else {
-        await api.asociarInversionFideicomiso({
+        const created = await api.asociarInversionFideicomiso({
           fichaMadreId,
           fideicomisoId,
           moneda,
@@ -284,7 +297,13 @@ export function ModalAsociarFideicomiso({
           enlaceCronograma,
           observaciones,
         });
+        targetInversionId = created.id;
       }
+
+      if (cronogramaPdfFile && targetInversionId) {
+        await api.subirCronogramaPdf(targetInversionId, cronogramaPdfFile);
+      }
+
       onSuccess();
       onClose();
     } catch (err: any) {
@@ -639,6 +658,101 @@ export function ModalAsociarFideicomiso({
                 <svg className="w-4 h-4 text-[#8d9aae] absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                 </svg>
+              </div>
+            </div>
+
+            {/* Excepción: Subir PDF de Cronograma */}
+            <div className="p-3.5 rounded-2xl bg-[#f7f8fb] border border-dashed border-[#cfd6e2] space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="block text-[11px] font-bold text-[#10233f]">
+                    Cronograma en PDF (Excepción / Visualización directa)
+                  </span>
+                  <span className="block text-[10px] text-[#8d9aae]">
+                    Opcional. Si se sube, el cliente podrá visualizar este PDF directamente en el portal además del enlace.
+                  </span>
+                </div>
+              </div>
+
+              {cronogramaPdfUrlActual && !cronogramaPdfFile && (
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white border border-[#e7ebf1]">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold shrink-0">
+                      PDF ACTIVO
+                    </span>
+                    <span className="text-xs font-semibold text-[#10233f] truncate">
+                      {cronogramaPdfNombreActual}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={cronogramaPdfUrlActual}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="px-2.5 py-1 rounded-lg bg-[#10233f] text-white text-[11px] font-bold hover:bg-[#1b355c] transition-colors"
+                    >
+                      Abrir PDF ↗
+                    </a>
+                    {inversionAEditar && (
+                      <button
+                        type="button"
+                        disabled={removingPdf}
+                        onClick={async () => {
+                          if (!inversionAEditar) return;
+                          try {
+                            setRemovingPdf(true);
+                            await api.eliminarCronogramaPdf(inversionAEditar.id);
+                            setCronogramaPdfUrlActual('');
+                            setCronogramaPdfNombreActual('');
+                            onSuccess();
+                          } catch (err: any) {
+                            setError(err.message || 'No se pudo eliminar el PDF del cronograma.');
+                          } finally {
+                            setRemovingPdf(false);
+                          }
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold hover:bg-rose-100 transition-colors disabled:opacity-50"
+                      >
+                        {removingPdf ? 'Quitando...' : 'Quitar'}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                <label className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#e7ebf1] hover:border-[#caa344] text-xs font-bold text-[#10233f] cursor-pointer transition-colors">
+                  <svg className="w-4 h-4 text-[#caa344]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span>{cronogramaPdfUrlActual || cronogramaPdfFile ? 'Reemplazar archivo PDF' : 'Subir archivo PDF'}</span>
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      if (file && file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+                        setError('El archivo del cronograma debe estar en formato PDF.');
+                        return;
+                      }
+                      setError('');
+                      setCronogramaPdfFile(file);
+                    }}
+                  />
+                </label>
+                {cronogramaPdfFile && (
+                  <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex-1 min-w-0">
+                    <span className="truncate font-semibold">{cronogramaPdfFile.name}</span>
+                    <button
+                      type="button"
+                      onClick={() => setCronogramaPdfFile(null)}
+                      className="text-amber-700 hover:text-amber-950 font-bold shrink-0"
+                    >
+                      ✕
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -1,11 +1,13 @@
 'use client';
 
-import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import React, { useMemo } from 'react';
+import Link from 'next/link';
+import { CheckCircle2, Layers } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 
 export default function OverviewMetrics() {
   const {
+    data,
     totalInvestedUSD,
     totalInvestedPEN,
     totalMonthlyYieldGrossUSD,
@@ -13,6 +15,25 @@ export default function OverviewMetrics() {
     monthsCompleted,
     loading,
   } = usePortal();
+
+  const stockSummary = useMemo(() => {
+    const items = data?.tenenciasBolsa || [];
+    if (items.length === 0) return null;
+    let usd = 0;
+    let pen = 0;
+    const cuentas = new Set<string>();
+    for (const it of items) {
+      if (it.cuenta) cuentas.add(it.cuenta);
+      if ((it.moneda || '').toUpperCase() === 'PEN') pen += Number(it.montoTotal) || 0;
+      else usd += Number(it.montoTotal) || 0;
+    }
+    return {
+      count: items.length,
+      cuentas: Array.from(cuentas),
+      usd,
+      pen,
+    };
+  }, [data?.tenenciasBolsa]);
 
   const formattedCapitalUSD = Math.round(totalInvestedUSD).toLocaleString('en-US');
   const formattedCapitalPEN = Math.round(totalInvestedPEN).toLocaleString('en-US');
@@ -109,6 +130,53 @@ export default function OverviewMetrics() {
           <span>{monthsCompleted} meses de pagos cumplidos</span>
         </p>
       </div>
+
+      {/* 4. Resumen Bursátil (Acciones / Bonos / MMF) si el cliente tiene tenencias */}
+      {stockSummary && (
+        <div className="md:col-span-3 pt-6 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="text-[10px] font-bold text-[#C9A84C] uppercase tracking-widest flex items-center gap-1.5 mb-1.5">
+              <Layers size={13} />
+              <span>Portafolio Bursátil (Acciones e Instrumentos)</span>
+            </p>
+            <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+              {stockSummary.usd > 0 && (
+                <div className="flex items-baseline space-x-1.5">
+                  <span className="text-sm font-light text-gray-400">USD</span>
+                  <span className="text-2xl sm:text-3xl font-light tracking-tight text-black">
+                    {stockSummary.usd.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </div>
+              )}
+              {stockSummary.pen > 0 && (
+                <div className="flex items-baseline space-x-1.5">
+                  <span className="text-xs font-semibold text-[#C9A84C]">PEN</span>
+                  <span className="text-xl font-light tracking-tight text-gray-800">
+                    {stockSummary.pen.toLocaleString('en-US', {
+                      minimumFractionDigits: 2,
+                      maximumFractionDigits: 2,
+                    })}
+                  </span>
+                </div>
+              )}
+            </div>
+            <p className="text-xs text-gray-500 mt-1">
+              {stockSummary.count} {stockSummary.count === 1 ? 'posición registrada' : 'posiciones registradas'}
+              {stockSummary.cuentas.length > 0 ? ` · Cuenta ${stockSummary.cuentas.join(', ')}` : ''}
+            </p>
+          </div>
+
+          <Link
+            href="/portal/portafolio"
+            className="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-black text-[11px] font-bold uppercase tracking-widest text-black hover:bg-black hover:text-white transition-colors shrink-0"
+          >
+            Ver detalle de acciones →
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

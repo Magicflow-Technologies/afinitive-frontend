@@ -126,6 +126,63 @@ export interface AmpliacionInversion {
   documentos?: DocumentoGeneral[];
 }
 
+export interface ComprobantePagoMensual {
+  id: string;
+  liquidacionId?: string;
+  tipo: 'LIQUIDACION' | 'VOUCHER' | 'CAPTURA';
+  url: string;
+  nombreArchivo: string;
+  mimeType: string;
+  createdAt: string;
+}
+
+export interface LiquidacionMensualFideicomiso {
+  id: string;
+  inversionFideicomisoId: string;
+  fideicomisoId?: string;
+  fideicomisoNombre?: string;
+  anio: number;
+  mes: number;
+  moneda: string;
+  rendimientoNeto: number;
+  montoIr?: number | null;
+  porcentajeRetencion: number;
+  archivoIrUrl?: string | null;
+  archivoIrNombre?: string | null;
+  archivoIrMime?: string | null;
+  observaciones?: string | null;
+  comprobantes: ComprobantePagoMensual[];
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ResumenFiscalMensualItem {
+  inversionId: string;
+  fichaMadreId: string;
+  codigoExpediente: string;
+  clienteNombre: string;
+  tipoDocumento: string;
+  numeroDocumento: string;
+  fideicomisoId: string;
+  fideicomisoNombre: string;
+  moneda: string;
+  montoInvertido: number;
+  tasaInteres: string;
+  liquidacion: LiquidacionMensualFideicomiso | null;
+}
+
+export interface ResumenFiscalMensualResponse {
+  anio: number;
+  mes: number;
+  resumen: {
+    totalInversiones: number;
+    conLiquidacion: number;
+    conIr: number;
+    pendientes: number;
+  };
+  items: ResumenFiscalMensualItem[];
+}
+
 export interface InversionFideicomiso {
   id: string;
   fichaMadreId: string;
@@ -149,6 +206,8 @@ export interface InversionFideicomiso {
   correoOpCoril?: string;
   correoOpCorfid?: string;
   enlaceCronograma?: string;
+  cronogramaPdfUrl?: string;
+  cronogramaPdfNombre?: string;
   estado?: 'PENDIENTE' | 'EN_PROCESO' | 'FIRMADO' | 'CANCELADO';
   observaciones?: string;
   createdAt?: string;
@@ -156,6 +215,7 @@ export interface InversionFideicomiso {
   fideicomiso?: Fideicomiso;
   documentos?: DocumentoGeneral[];
   ampliaciones?: AmpliacionInversion[];
+  liquidaciones?: LiquidacionMensualFideicomiso[];
 }
 
 export interface InversionPortalItem {
@@ -173,11 +233,14 @@ export interface InversionPortalItem {
   correoOpCoril: string;
   correoOpCorfid: string;
   enlaceCronograma: string;
+  cronogramaPdfUrl?: string;
+  cronogramaPdfNombre?: string;
   bancoDestino?: string;
   numeroCuentaDestino?: string;
   cuentaCciDestino?: string;
   titularCuentaDestino?: string;
   estado: string;
+  liquidaciones?: LiquidacionMensualFideicomiso[];
   documentos: Array<{
     id: string;
     nombreArchivo: string;
@@ -295,6 +358,24 @@ export interface DashboardResumen {
   };
 }
 
+export interface TenenciaBolsaItem {
+  id: string;
+  clienteId: string;
+  asesor?: string | null;
+  cuenta: string;
+  instrumento: string;
+  nombre: string;
+  tipo: string;
+  etiquetas?: string | null;
+  moneda: string;
+  cantidad: number;
+  montoTotal: number;
+  porcentajePortfolio: number;
+  rendimiento?: number | null;
+  ultimaCargaEn: string;
+  updatedAt?: string;
+}
+
 export interface PortalInversionistaData {
   cliente: {
     id: string;
@@ -313,6 +394,8 @@ export interface PortalInversionistaData {
   totalInversiones: number;
   tasaPromedio: string;
   inversiones: InversionPortalItem[];
+  liquidacionesFiscales?: LiquidacionMensualFideicomiso[];
+  tenenciasBolsa?: TenenciaBolsaItem[];
   documentosGenerales: Array<{
     id: string;
     nombreArchivo: string;
@@ -1055,6 +1138,99 @@ export const api = {
 
   obtenerPortalInversionista: (clienteId: string): Promise<PortalInversionistaData> => {
     return fetchAPI<PortalInversionistaData>(`/fideicomisos/portal/${clienteId}`);
+  },
+
+  subirCronogramaPdf: async (inversionId: string, file: File): Promise<InversionFideicomiso> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await fetch(`${API_BASE_URL}/fideicomisos/inversion/${inversionId}/cronograma-pdf`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Error al subir el PDF de cronograma');
+    }
+    return response.json();
+  },
+
+  eliminarCronogramaPdf: (inversionId: string): Promise<InversionFideicomiso> => {
+    return fetchAPI<InversionFideicomiso>(`/fideicomisos/inversion/${inversionId}/cronograma-pdf`, {
+      method: 'DELETE',
+    });
+  },
+
+  obtenerLiquidacionesInversion: (inversionId: string): Promise<LiquidacionMensualFideicomiso[]> => {
+    return fetchAPI<LiquidacionMensualFideicomiso[]>(`/fideicomisos/inversion/${inversionId}/liquidaciones`);
+  },
+
+  obtenerResumenFiscalMensual: (anio: number, mes: number): Promise<ResumenFiscalMensualResponse> => {
+    return fetchAPI<ResumenFiscalMensualResponse>(`/fideicomisos/fiscal/resumen-mensual?anio=${anio}&mes=${mes}`);
+  },
+
+  guardarLiquidacionMensual: async (
+    inversionId: string,
+    payload: {
+      anio: number;
+      mes: number;
+      rendimientoNeto: number;
+      moneda?: string;
+      montoIr?: number;
+      porcentajeRetencion?: number;
+      observaciones?: string;
+      subidoPorId?: string;
+      comprobantesFiles?: Array<{ file: File; tipo: 'LIQUIDACION' | 'VOUCHER' | 'CAPTURA' }>;
+      irFile?: File | null;
+    },
+  ): Promise<LiquidacionMensualFideicomiso> => {
+    const formData = new FormData();
+    formData.append('anio', String(payload.anio));
+    formData.append('mes', String(payload.mes));
+    formData.append('rendimientoNeto', String(payload.rendimientoNeto));
+    if (payload.moneda) formData.append('moneda', payload.moneda);
+    if (payload.montoIr !== undefined && !isNaN(payload.montoIr)) {
+      formData.append('montoIr', String(payload.montoIr));
+    }
+    if (payload.porcentajeRetencion !== undefined) {
+      formData.append('porcentajeRetencion', String(payload.porcentajeRetencion));
+    }
+    if (payload.observaciones) formData.append('observaciones', payload.observaciones);
+    if (payload.subidoPorId) formData.append('subidoPorId', payload.subidoPorId);
+
+    const filesList = payload.comprobantesFiles ?? [];
+    if (filesList.length > 0) {
+      formData.append(
+        'comprobanteTipos',
+        JSON.stringify(filesList.map((c) => c.tipo)),
+      );
+      filesList.forEach((c) => formData.append('comprobantes', c.file));
+    }
+
+    if (payload.irFile) {
+      formData.append('irFile', payload.irFile);
+    }
+
+    const response = await fetch(`${API_BASE_URL}/fideicomisos/inversion/${inversionId}/liquidaciones`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({}));
+      throw new Error(err.message || 'Error al guardar la liquidación mensual e IR');
+    }
+    return response.json();
+  },
+
+  eliminarComprobantePagoMensual: (comprobanteId: string): Promise<{ success: boolean }> => {
+    return fetchAPI<{ success: boolean }>(`/fideicomisos/liquidacion/comprobante/${comprobanteId}`, {
+      method: 'DELETE',
+    });
+  },
+
+  eliminarLiquidacionMensual: (liquidacionId: string): Promise<{ success: boolean }> => {
+    return fetchAPI<{ success: boolean }>(`/fideicomisos/liquidacion/${liquidacionId}`, {
+      method: 'DELETE',
+    });
   },
 
   validarInversionesFideicomisoMasivo: async (file: File): Promise<ValidacionImportacionInversiones> => {

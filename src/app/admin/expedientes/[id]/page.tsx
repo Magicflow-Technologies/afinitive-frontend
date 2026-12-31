@@ -8,12 +8,14 @@ import {
   DocumentoGeneral,
   Fideicomiso,
   InversionFideicomiso,
+  LiquidacionMensualFideicomiso,
 } from '@/services/api';
 import Link from 'next/link';
 import { FichaMadreWizard } from '@/components/FichaMadreWizard';
 import { ModalDocumentosFicha } from '@/components/ModalDocumentosFicha';
 import { ModalAsociarFideicomiso } from '@/components/ModalAsociarFideicomiso';
 import { ModalAmpliacionInversion } from '@/components/ModalAmpliacionInversion';
+import { ModalLiquidacionFiscal, MESES_NOMBRES } from '@/components/ModalLiquidacionFiscal';
 import type { FichaMadreResponse } from '@/lib/ficha-madre.types';
 
 const TEMPLATE_DISPLAY_ORDER: Record<string, number> = {
@@ -71,6 +73,9 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
   const [catalogoFideicomisos, setCatalogoFideicomisos] = useState<Fideicomiso[]>([]);
   const [showAsociarModal, setShowAsociarModal] = useState(false);
   const [showAmpliacionModal, setShowAmpliacionModal] = useState(false);
+  const [showLiquidacionModal, setShowLiquidacionModal] = useState(false);
+  const [liquidacionAEditar, setLiquidacionAEditar] = useState<LiquidacionMensualFideicomiso | null>(null);
+  const [previewExternalPdf, setPreviewExternalPdf] = useState<{ title: string; url: string } | null>(null);
   const [inversionAEditar, setInversionAEditar] = useState<InversionFideicomiso | null>(null);
   const [activeFideicomisoId, setActiveFideicomisoId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<'documentos' | 'ficha' | 'enlaces'>('documentos');
@@ -1035,27 +1040,50 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
                       )}
                     </div>
 
-                    <div className="p-3 rounded-2xl bg-white border border-[#e7ebf1] shadow-sm flex items-center justify-between">
-                      <div>
+                    <div className="p-3 rounded-2xl bg-white border border-[#e7ebf1] shadow-sm flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
                         <span className="block text-[#8d9aae] text-[10px] font-mono font-bold uppercase">Cronograma de Pagos</span>
                         <span className="font-bold text-[#17233a] text-xs mt-0.5 block truncate">
-                          {inversionActiva.enlaceCronograma ? 'Enlace Disponible' : 'Pendiente de registrar'}
+                          {inversionActiva.cronogramaPdfUrl && inversionActiva.enlaceCronograma
+                            ? 'PDF y Enlace Disponibles'
+                            : inversionActiva.cronogramaPdfUrl
+                              ? inversionActiva.cronogramaPdfNombre || 'PDF Adjunto Disponible'
+                              : inversionActiva.enlaceCronograma
+                                ? 'Enlace Disponible'
+                                : 'Pendiente de registrar'}
                         </span>
                       </div>
-                      {inversionActiva.enlaceCronograma ? (
-                        <a
-                          href={inversionActiva.enlaceCronograma}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#caa344] hover:bg-[#b8923a] text-white font-bold text-xs shadow-sm transition-all"
-                          title="Abrir Cronograma en enlace externo"
-                        >
-                          <span>Ver</span>
-                          <span>↗</span>
-                        </a>
-                      ) : (
-                        <span className="text-[10px] text-[#8d9aae] bg-[#f7f8fb] px-2 py-1 rounded-md">Sin URL</span>
-                      )}
+                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                        {inversionActiva.cronogramaPdfUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewExternalPdf({
+                                title: `Cronograma - ${inversionActiva.fideicomiso?.nombre || 'Fideicomiso'}`,
+                                url: inversionActiva.cronogramaPdfUrl!,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#10233f] hover:bg-[#1a365f] text-white font-bold text-xs shadow-sm transition-all cursor-pointer"
+                            title="Previsualizar Cronograma PDF en el sistema"
+                          >
+                            <span>Ver PDF</span>
+                          </button>
+                        )}
+                        {inversionActiva.enlaceCronograma ? (
+                          <a
+                            href={inversionActiva.enlaceCronograma}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[#caa344] hover:bg-[#b8923a] text-white font-bold text-xs shadow-sm transition-all"
+                            title="Abrir Cronograma en enlace externo"
+                          >
+                            <span>Enlace</span>
+                            <span>↗</span>
+                          </a>
+                        ) : !inversionActiva.cronogramaPdfUrl ? (
+                          <span className="text-[10px] text-[#8d9aae] bg-[#f7f8fb] px-2 py-1 rounded-md">Sin URL / PDF</span>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
 
@@ -1135,6 +1163,121 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
                         );
                       })}
                     </div>
+                  </div>
+
+                  {/* SECCIÓN: LIQUIDACIONES MENSUALES, VOUCHERS E IMPUESTO A LA RENTA (IR) */}
+                  <div className="space-y-3 pt-4 border-t border-[#e7ebf1]">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h4 className="text-xs font-extrabold text-[#10233f] uppercase tracking-wider">
+                          Liquidaciones Mensuales, Capturas e Impuesto a la Renta
+                        </h4>
+                        <p className="text-[11px] text-[#8d9aae]">
+                          Control mensual puntual de este fideicomiso (requiere rendimiento neto abonado + captura/voucher).
+                        </p>
+                      </div>
+                      {['admin', 'operador'].includes((userRole || '').toLowerCase()) && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setLiquidacionAEditar(null);
+                            setShowLiquidacionModal(true);
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#10233f] hover:bg-[#1a365f] text-white text-xs font-bold shadow-xs transition-all cursor-pointer"
+                        >
+                          <span>+ Registrar Mes</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {inversionActiva.liquidaciones && inversionActiva.liquidaciones.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        {inversionActiva.liquidaciones.map((liq) => {
+                          const simb = liq.moneda === 'PEN' ? 'S/' : '$';
+                          const mesTexto = MESES_NOMBRES[(liq.mes || 1) - 1] || `Mes ${liq.mes}`;
+                          return (
+                            <div
+                              key={liq.id}
+                              className="p-3.5 rounded-2xl bg-white border border-[#e7ebf1] shadow-xs space-y-2.5"
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div>
+                                  <span className="text-xs font-extrabold text-[#10233f]">
+                                    {mesTexto} {liq.anio}
+                                  </span>
+                                  <div className="text-sm font-mono font-extrabold text-emerald-700 mt-0.5">
+                                    {simb}{' '}
+                                    {Number(liq.rendimientoNeto).toLocaleString('en-US', {
+                                      minimumFractionDigits: 2,
+                                      maximumFractionDigits: 2,
+                                    })}{' '}
+                                    <span className="text-[10px] font-sans font-semibold text-[#8d9aae]">
+                                      neto abonado
+                                    </span>
+                                  </div>
+                                </div>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                                    liq.archivoIrUrl
+                                      ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                      : 'bg-amber-50 text-amber-700 border-amber-200'
+                                  }`}
+                                >
+                                  {liq.archivoIrUrl ? 'Pago + IR' : 'Falta IR'}
+                                </span>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                {(liq.comprobantes || []).map((c, idx) => (
+                                  <a
+                                    key={c.id}
+                                    href={c.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="px-2 py-1 rounded-lg bg-[#f7f8fb] border border-[#e7ebf1] hover:border-[#caa344] font-semibold text-[#10233f]"
+                                  >
+                                    {c.tipo} {idx + 1} ↗
+                                  </a>
+                                ))}
+                                {liq.archivoIrUrl && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setPreviewExternalPdf({
+                                        title: `IR ${mesTexto} ${liq.anio} - ${inversionActiva.fideicomiso?.nombre || 'Fideicomiso'}`,
+                                        url: liq.archivoIrUrl!,
+                                      })
+                                    }
+                                    className="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 font-bold hover:bg-emerald-100 cursor-pointer"
+                                  >
+                                    Ver IR PDF
+                                  </button>
+                                )}
+                              </div>
+
+                              {['admin', 'operador'].includes((userRole || '').toLowerCase()) && (
+                                <div className="pt-2 border-t border-[#f0f3f8] flex justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setLiquidacionAEditar(liq);
+                                      setShowLiquidacionModal(true);
+                                    }}
+                                    className="text-[11px] font-bold text-[#caa344] hover:text-[#9c7926] cursor-pointer"
+                                  >
+                                    Editar / Subir IR →
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <div className="p-4 rounded-2xl bg-white border border-dashed border-[#e7ebf1] text-center text-xs text-[#8d9aae]">
+                        Aún no hay liquidaciones mensuales registradas para este fideicomiso.
+                      </div>
+                    )}
                   </div>
                 </div>
               ) : (
@@ -1506,6 +1649,66 @@ export default function ExpedienteDetail({ params }: { params: Promise<{ id: str
             await loadExpediente();
           }}
         />
+
+        {/* MODAL DE LIQUIDACIÓN MENSUAL E IMPUESTO A LA RENTA */}
+        {inversionActiva && (
+          <ModalLiquidacionFiscal
+            isOpen={showLiquidacionModal}
+            inversionId={inversionActiva.id}
+            clienteNombre={
+              base?.cliente?.persona
+                ? `${base.cliente.persona.nombres} ${base.cliente.persona.apellidos}`.trim()
+                : 'Inversionista'
+            }
+            fideicomisoNombre={inversionActiva.fideicomiso?.nombre || 'Fideicomiso'}
+            moneda={inversionActiva.moneda || 'USD'}
+            liquidacionExistente={liquidacionAEditar}
+            liquidacionesExistentes={inversionActiva.liquidaciones || []}
+            onClose={() => {
+              setShowLiquidacionModal(false);
+              setLiquidacionAEditar(null);
+            }}
+            onSuccess={async () => {
+              pushNotice('success', 'Liquidación mensual / IR guardada correctamente.');
+              await loadExpediente();
+            }}
+          />
+        )}
+
+        {/* MODAL PREVISUALIZACIÓN PDF EXTERNO (CRONOGRAMA O IR) */}
+        {previewExternalPdf && (
+          <div className="fixed inset-0 z-[85] bg-neutral-900/70 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6">
+            <div className="w-full max-w-4xl h-[88vh] bg-white rounded-2xl sm:rounded-3xl border border-[#e7ebf1] shadow-2xl flex flex-col overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#e7ebf1] flex items-center justify-between gap-3 bg-[#f7f8fb]">
+                <h4 className="text-sm font-extrabold text-[#10233f] truncate">
+                  {previewExternalPdf.title}
+                </h4>
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={previewExternalPdf.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-3 py-1.5 rounded-xl bg-[#caa344] text-white text-xs font-bold hover:bg-[#b8923a]"
+                  >
+                    Abrir en pestaña ↗
+                  </a>
+                  <button
+                    type="button"
+                    onClick={() => setPreviewExternalPdf(null)}
+                    className="px-3 py-1.5 rounded-xl bg-white border border-[#e7ebf1] text-xs font-bold text-[#10233f] cursor-pointer"
+                  >
+                    Cerrar
+                  </button>
+                </div>
+              </div>
+              <iframe
+                src={previewExternalPdf.url}
+                title={previewExternalPdf.title}
+                className="w-full flex-1 bg-[#f7f8fb]"
+              />
+            </div>
+          </div>
+        )}
 
         {autocompleteConfirmOpen && (
           <div className="fixed inset-0 z-[70] bg-neutral-900/60 backdrop-blur-sm flex items-center justify-center p-4">

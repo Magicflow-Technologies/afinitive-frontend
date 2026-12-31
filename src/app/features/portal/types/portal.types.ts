@@ -10,6 +10,13 @@ export interface MonthlySettlement {
   subtitulo: string;
   rendimientoNeto: number;
   moneda?: string;
+  fideicomisoId?: string;
+  fideicomisoNombre?: string;
+  montoIr?: number | null;
+  archivoIrUrl?: string | null;
+  archivoIrNombre?: string | null;
+  comprobantesCount?: number;
+  observaciones?: string | null;
   esDestacado?: boolean;
   etiquetaDestacada?: string;
   tieneLiqPago: boolean;

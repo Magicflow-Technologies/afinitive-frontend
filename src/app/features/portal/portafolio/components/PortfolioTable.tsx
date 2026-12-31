@@ -1,11 +1,12 @@
 'use client';
 
-import React from 'react';
-import { ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { ExternalLink, FileText, X } from 'lucide-react';
 import { usePortal } from '../../context/PortalContext';
 
 export default function PortfolioTable() {
   const { data, loading, totalInvestedUSD, totalInvestedPEN } = usePortal();
+  const [previewCronoPdf, setPreviewCronoPdf] = useState<{ title: string; url: string } | null>(null);
 
   const inversiones = data?.inversiones || [];
 
@@ -56,17 +57,32 @@ export default function PortfolioTable() {
               <div key={inv.id} className="p-4 rounded-xl bg-white border border-gray-100 shadow-xs space-y-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <p className="font-semibold text-black text-sm truncate">
                         Fideicomiso {inv.fideicomisoNombre}
                       </p>
+                      {inv.cronogramaPdfUrl && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewCronoPdf({
+                              title: `Cronograma - Fideicomiso ${inv.fideicomisoNombre}`,
+                              url: inv.cronogramaPdfUrl!,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C9A84C]/15 text-[#9a7920] border border-[#C9A84C]/40 text-[10px] font-bold uppercase tracking-wider shrink-0 cursor-pointer"
+                        >
+                          <FileText size={11} />
+                          <span>Cronograma PDF</span>
+                        </button>
+                      )}
                       {inv.enlaceCronograma && (
                         <a
                           href={inv.enlaceCronograma}
                           target="_blank"
                           rel="noopener noreferrer"
                           title="Abrir Cronograma Oficial"
-                          className="text-gray-400 hover:text-[#C9A84C] transition-colors shrink-0"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-gray-500 hover:text-[#C9A84C] transition-colors shrink-0"
                         >
                           <ExternalLink size={13} />
                         </a>
@@ -173,16 +189,32 @@ export default function PortfolioTable() {
                 return (
                   <tr key={inv.id} className="hover:bg-gray-50/50 transition-colors group">
                     <td className="py-6">
-                      <div className="flex items-center space-x-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <p className="font-semibold text-black">
                           Fideicomiso {inv.fideicomisoNombre}
                         </p>
+                        {inv.cronogramaPdfUrl && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewCronoPdf({
+                                title: `Cronograma - Fideicomiso ${inv.fideicomisoNombre}`,
+                                url: inv.cronogramaPdfUrl!,
+                              })
+                            }
+                            title="Ver Cronograma en PDF"
+                            className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#C9A84C]/15 text-[#9a7920] border border-[#C9A84C]/40 hover:bg-[#C9A84C] hover:text-white text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                          >
+                            <FileText size={11} />
+                            <span>Ver PDF</span>
+                          </button>
+                        )}
                         {inv.enlaceCronograma && (
                           <a
                             href={inv.enlaceCronograma}
                             target="_blank"
                             rel="noopener noreferrer"
-                            title="Abrir Cronograma Oficial"
+                            title="Abrir Cronograma Oficial (Enlace)"
                             className="text-gray-400 hover:text-[#C9A84C] transition-colors"
                           >
                             <ExternalLink size={13} />
@@ -279,6 +311,42 @@ export default function PortfolioTable() {
           </tfoot>
         </table>
       </div>
+
+      {/* Modal Visor de Cronograma PDF */}
+      {previewCronoPdf && (
+        <div className="fixed inset-0 z-[90] bg-black/70 backdrop-blur-xs flex items-center justify-center p-2 sm:p-6">
+          <div className="w-full max-w-4xl h-[86vh] bg-white rounded-2xl border border-gray-200 shadow-2xl flex flex-col overflow-hidden">
+            <div className="px-4 sm:px-6 py-3.5 border-b border-gray-100 flex items-center justify-between gap-3 bg-[#FAFAFA]">
+              <h4 className="text-sm font-serif text-black truncate">
+                {previewCronoPdf.title}
+              </h4>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={previewCronoPdf.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-3 py-1.5 rounded bg-[#C9A84C] text-white text-[10px] font-bold uppercase tracking-wider hover:bg-[#b0923f] transition-colors"
+                >
+                  Abrir PDF ↗
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPreviewCronoPdf(null)}
+                  className="p-1.5 rounded border border-gray-200 text-gray-500 hover:text-black cursor-pointer"
+                  aria-label="Cerrar"
+                >
+                  <X size={16} />
+                </button>
+              </div>
+            </div>
+            <iframe
+              src={previewCronoPdf.url}
+              title={previewCronoPdf.title}
+              className="w-full flex-1 bg-gray-50"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 }

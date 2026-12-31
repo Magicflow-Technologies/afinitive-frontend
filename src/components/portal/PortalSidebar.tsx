@@ -163,10 +163,10 @@ export default function PortalSidebar() {
               <div className="flex items-center justify-between pt-3 border-t border-gray-200/60">
                 <div>
                   <p className="text-[11px] text-gray-400 font-medium">Operaciones</p>
-                  <p className="text-sm font-semibold text-black">Irina Portillo</p>
+                  <p className="text-sm font-semibold text-black">Atención al cliente</p>
                 </div>
                 <a
-                  href="mailto:operaciones@afinitive.com"
+                  href="mailto:Contacto@afinitive.com"
                   title="Enviar correo a Operaciones"
                   className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-gray-400 shadow-sm hover:text-black hover:scale-105 transition-all border border-gray-100"
                 >
